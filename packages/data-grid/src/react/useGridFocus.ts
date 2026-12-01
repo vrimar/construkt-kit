@@ -1,7 +1,7 @@
 import { type FocusEvent, type MouseEvent, useCallback, useLayoutEffect, useRef } from "react";
 
 import { GRID_CHANNELS } from "../core/grid";
-import { cellAt, cellElement, controlAt, localPoint } from "./dom";
+import { cellAt, cellElement, controlAt } from "./dom";
 import type { AnyGridCore } from "./useGridCore";
 
 export function useGridFocus(core: AnyGridCore, scroller: HTMLElement | null) {
@@ -72,10 +72,6 @@ export function useGridFocus(core: AnyGridCore, scroller: HTMLElement | null) {
     // React bubbles presses in portalled content (a cell's popover) through the grid.
     if (event.button === 1 || !(target instanceof Element) || !currentTarget.contains(target)) {
       return;
-    }
-    if (target === currentTarget) {
-      const { x, y } = localPoint(currentTarget, event.clientX, event.clientY);
-      if (x >= currentTarget.clientWidth || y >= currentTarget.clientHeight) return;
     }
     if (controlAt(target, currentTarget)) return;
     event.preventDefault();

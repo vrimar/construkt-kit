@@ -1,3 +1,4 @@
+import { render } from "@testing-library/react";
 import { createPortal } from "react-dom";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -27,6 +28,26 @@ test("scrolling to row 50,000 mounts it at its offset and keeps the row count bo
   expect(
     container.querySelectorAll("[role=rowgroup] [role=row][data-row-index]").length,
   ).toBeLessThan(80);
+});
+
+test("the horizontal thumb shrinks when the columns widen in a viewport of unchanged size", async () => {
+  const grid = (width: number) => (
+    <DataGrid
+      {...createFixture(5, 10, { width })}
+      aria-label="Wide"
+      style={{ width: 600, height: 300 }}
+    />
+  );
+  const { container, rerender } = render(grid(120));
+  await settle();
+  const thumb = container.querySelector("[data-slot=thumb][data-orientation=horizontal]");
+  const before = thumb?.getBoundingClientRect().width ?? 0;
+
+  rerender(grid(240));
+  await settle();
+
+  expect(before).toBeGreaterThan(0);
+  expect(thumb?.getBoundingClientRect().width).toBeLessThan(before * 0.6);
 });
 
 test("under compact density rows measure 28px and row N sits at 28N", async () => {

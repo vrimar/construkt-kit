@@ -138,6 +138,8 @@ export const dataGrid: SlotRecipeConfig = defineSlotRecipe({
       minHeight: "0",
       display: "flex",
       flexDirection: "column",
+      "&[data-overflow-x]": { pb: "var(--scrollbar-size)" },
+      "&[data-overflow-y]": { pe: "var(--scrollbar-size)" },
     },
     scroller: {
       position: "relative",

@@ -73,7 +73,7 @@ export const coveredAt = (scroller: HTMLElement, clientX: number, clientY: numbe
   return top !== null && !scroller.contains(top);
 };
 
-export const localPoint = (scroller: HTMLElement, clientX: number, clientY: number) => {
+const localPoint = (scroller: HTMLElement, clientX: number, clientY: number) => {
   const rect = scroller.getBoundingClientRect();
   return {
     x: clientX - rect.left - scroller.clientLeft,

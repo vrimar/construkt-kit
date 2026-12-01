@@ -2,6 +2,7 @@ import {
   Box,
   EmptyState,
   LoadingOverlay,
+  ScrollArea,
   Spinner,
   useAnnouncer,
   useComposedRefs,
@@ -277,156 +278,173 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
           tabIndex={guardIndex}
           onFocus={keyboard.onGuardFocus}
         />
-        <div className={classes.viewport}>
-          <div
-            ref={setScroller}
-            className={classes.scroller}
-            role={core.isTree ? "treegrid" : "grid"}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-            aria-describedby={ariaDescribedBy}
-            aria-rowcount={aria.count}
-            aria-colcount={columnCount}
-            aria-multiselectable
-            aria-busy={loading || undefined}
-            data-drop-refused={grip.refused || undefined}
-            onScroll={onScroll}
-            onPointerDown={pointer.onPointerDown}
-            onMouseDown={focus.onMouseDown}
-            onClick={(event) => {
-              if (pointer.onClick(event)) focus.focusActiveCell({ focusVisible: false });
-            }}
-            onDoubleClick={pointer.onDoubleClick}
-            onContextMenu={pointer.onContextMenu}
-            {...externalDrop}
-            onKeyDown={(event) => {
-              focus.onKeyDown();
-              keyboard.onKeyDown(event);
-            }}
-            onFocus={(event) => {
-              tooltip.onFocus(event);
-              focus.onFocus(event);
-            }}
-            onBlur={(event) => {
-              tooltip.onBlur();
-              focus.onBlur(event);
-            }}
-            onPointerOver={tooltip.onPointerOver}
-            onPointerLeave={tooltip.onPointerLeave}
-          >
-            <div
-              className={classes.canvas}
-              role="presentation"
-            >
-              <ColumnDropLayer
-                core={core}
-                classes={classes}
+        <ScrollArea.Root
+          className={classes.viewport}
+          // oxlint-disable-next-line construkt/no-literal-style-props -- scroll-area's recipe variant, not a style prop
+          scrollbar="thumb"
+        >
+          <ScrollArea.Viewport
+            render={
+              <div
+                ref={setScroller}
+                className={classes.scroller}
+                role={core.isTree ? "treegrid" : "grid"}
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
+                aria-describedby={ariaDescribedBy}
+                aria-rowcount={aria.count}
+                aria-colcount={columnCount}
+                aria-multiselectable
+                aria-busy={loading || undefined}
+                data-drop-refused={grip.refused || undefined}
+                onScroll={onScroll}
+                onPointerDown={pointer.onPointerDown}
+                onMouseDown={focus.onMouseDown}
+                onClick={(event) => {
+                  if (pointer.onClick(event)) focus.focusActiveCell({ focusVisible: false });
+                }}
+                onDoubleClick={pointer.onDoubleClick}
+                onContextMenu={pointer.onContextMenu}
+                {...externalDrop}
+                onKeyDown={(event) => {
+                  focus.onKeyDown();
+                  keyboard.onKeyDown(event);
+                }}
+                onFocus={(event) => {
+                  tooltip.onFocus(event);
+                  focus.onFocus(event);
+                }}
+                onBlur={(event) => {
+                  tooltip.onBlur();
+                  focus.onBlur(event);
+                }}
+                onPointerOver={tooltip.onPointerOver}
+                onPointerLeave={tooltip.onPointerLeave}
               />
-              {outlines && (
-                <ColumnOutlines
+            }
+          >
+            <ScrollArea.Content>
+              <div
+                className={classes.canvas}
+                role="presentation"
+              >
+                <ColumnDropLayer
                   core={core}
                   classes={classes}
-                  outlines={outlines}
                 />
-              )}
-              <GridHeader
-                core={core}
-                classes={classes}
-                renderedColumns={renderedColumns}
-                gutter={rowNumbers}
-                onAutosize={onAutosize}
-                resizeLabel={labels.resizeColumn}
-                widthText={labels.columnWidth}
-                renameLabel={labels.renameHeader}
-                onResizeExit={focus.focusActiveCell}
-              />
-              <PinnedBand
-                {...rowShared}
-                side="top"
-                firstAriaRowIndex={aria.top}
-              />
-              <div
-                className={classes.body}
-                role="rowgroup"
-                style={{ height: core.bodyScrollHeight }}
-              >
-                <StickyParents
+                {outlines && (
+                  <ColumnOutlines
+                    core={core}
+                    classes={classes}
+                    outlines={outlines}
+                  />
+                )}
+                <GridHeader
+                  core={core}
+                  classes={classes}
+                  renderedColumns={renderedColumns}
+                  gutter={rowNumbers}
+                  onAutosize={onAutosize}
+                  resizeLabel={labels.resizeColumn}
+                  widthText={labels.columnWidth}
+                  renameLabel={labels.renameHeader}
+                  onResizeExit={focus.focusActiveCell}
+                />
+                <PinnedBand
                   {...rowShared}
-                  bandRef={bandRef}
+                  side="top"
+                  firstAriaRowIndex={aria.top}
                 />
                 <div
-                  ref={bandRef}
-                  className={classes.band}
-                  role="presentation"
-                  style={
-                    {
-                      top: core.bandTop,
-                      "--data-grid-body-top": `${core.bodyTop}px`,
-                      "--data-grid-body-bottom": `${core.pinnedBottomHeight}px`,
-                    } as CSSProperties
-                  }
+                  className={classes.body}
+                  role="rowgroup"
+                  style={{ height: core.bodyScrollHeight }}
                 >
-                  <BodyRows
+                  <StickyParents
                     {...rowShared}
-                    firstAriaRowIndex={aria.body}
+                    bandRef={bandRef}
                   />
-                  <Overlays
-                    core={core}
-                    classes={classes}
-                  />
-                  <RowDropMarker
-                    core={core}
-                    classes={classes}
-                  />
-                  {outlines && (
-                    <RowOutlines
+                  <div
+                    ref={bandRef}
+                    className={classes.band}
+                    role="presentation"
+                    style={
+                      {
+                        top: core.bandTop,
+                        "--data-grid-body-top": `${core.bodyTop}px`,
+                        "--data-grid-body-bottom": `${core.pinnedBottomHeight}px`,
+                      } as CSSProperties
+                    }
+                  >
+                    <BodyRows
+                      {...rowShared}
+                      firstAriaRowIndex={aria.body}
+                    />
+                    <Overlays
                       core={core}
                       classes={classes}
-                      outlines={outlines}
                     />
-                  )}
-                </div>
-              </div>
-              {isEmpty && (
-                <div
-                  role="row"
-                  aria-rowindex={aria.body}
-                >
-                  <div
-                    role="gridcell"
-                    className={classes.empty}
-                    aria-colspan={Math.max(1, columnCount)}
-                    style={{ width: core.viewport.width || undefined }}
-                  >
-                    {loading ? (
-                      <>
-                        <Spinner />
-                        {labels.loading}
-                      </>
-                    ) : (
-                      (emptyState ?? (
-                        <EmptyState.Root>
-                          <EmptyState.Content>
-                            <EmptyState.Title>{labels.empty}</EmptyState.Title>
-                          </EmptyState.Content>
-                        </EmptyState.Root>
-                      ))
+                    <RowDropMarker
+                      core={core}
+                      classes={classes}
+                    />
+                    {outlines && (
+                      <RowOutlines
+                        core={core}
+                        classes={classes}
+                        outlines={outlines}
+                      />
                     )}
                   </div>
                 </div>
-              )}
-              <PinnedBand
-                {...rowShared}
-                side="bottom"
-                firstAriaRowIndex={aria.bottom}
-              />
-            </div>
-          </div>
+                {isEmpty && (
+                  <div
+                    role="row"
+                    aria-rowindex={aria.body}
+                  >
+                    <div
+                      role="gridcell"
+                      className={classes.empty}
+                      aria-colspan={Math.max(1, columnCount)}
+                      style={{ width: core.viewport.width || undefined }}
+                    >
+                      {loading ? (
+                        <>
+                          <Spinner />
+                          {labels.loading}
+                        </>
+                      ) : (
+                        (emptyState ?? (
+                          <EmptyState.Root>
+                            <EmptyState.Content>
+                              <EmptyState.Title>{labels.empty}</EmptyState.Title>
+                            </EmptyState.Content>
+                          </EmptyState.Root>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+                <PinnedBand
+                  {...rowShared}
+                  side="bottom"
+                  firstAriaRowIndex={aria.bottom}
+                />
+              </div>
+            </ScrollArea.Content>
+          </ScrollArea.Viewport>
           <LoadingOverlay
             loading={loading && !isEmpty}
             tip={labels.loading}
           />
-        </div>
+          <ScrollArea.Scrollbar orientation="vertical">
+            <ScrollArea.Thumb />
+          </ScrollArea.Scrollbar>
+          <ScrollArea.Scrollbar orientation="horizontal">
+            <ScrollArea.Thumb />
+          </ScrollArea.Scrollbar>
+          <ScrollArea.Corner />
+        </ScrollArea.Root>
         <span
           ref={endGuard}
           className={classes.guard}

@@ -254,6 +254,9 @@ Theme the grid with CSS variables, set on the grid or any ancestor: `--data-grid
 `--data-grid-group-line-color`, `--data-grid-selection-color`, `--data-grid-drop-color` (defaults to the selection
 colour), `--data-grid-header-bg`, `--data-grid-header-fg` and `--data-grid-indent` (tree indent per level).
 
+The grid draws ui's `ScrollArea` scrollbars in place of the browser's, with the thumb shown at rest, in a strip of their
+own beside the cells. They stay in view where the system hides scrollbars until a scroll, and never cover a cell.
+
 The recipe's class-name function comes from the grid's own `panda codegen` and is bundled into `dist`; it runs on ui's
 recipe runtime (`@construkt-kit/ui/recipes/runtime`), so no `styled-system/` is published.
 

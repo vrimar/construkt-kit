@@ -1,64 +1,45 @@
 - treegrid "Invoices by region":
   - rowgroup:
-    - row "Region / customer Region Amount":
+    - row "Region / customer Region":
       - columnheader "Region / customer"
       - columnheader "Region"
-      - columnheader "Amount"
   - rowgroup:
-    - row /Total \$\d+,\d+\.\d+/:
+    - row "Total":
       - rowheader "Total"
       - gridcell
-      - gridcell /\$\d+,\d+\.\d+/
   - rowgroup:
-    - row /Collapse row North North \$\d+,\d+\.\d+/ [expanded] [level=1]:
+    - row "Collapse row North North" [expanded] [level=1]:
       - rowheader "Collapse row North":
         - button "Collapse row" [expanded]
         - text: ""
       - gridcell "North"
-      - gridcell /\$\d+,\d+\.\d+/
-    - row /Acme Corporation North \$\d+\.\d+/ [level=2]:
+    - row "Acme Corporation North" [level=2]:
       - rowheader "Acme Corporation"
       - gridcell "North"
-      - gridcell /\$\d+\.\d+/
-    - row /Hooli -\$\d+,\d+\.\d+/ [level=2]:
+    - row "Hooli" [level=2]:
       - rowheader "Hooli"
-      - gridcell /-\$\d+,\d+\.\d+/
-    - row /Initech \$\d+,\d+\.\d+/ [level=2]:
+    - row "Initech" [level=2]:
       - rowheader "Initech"
-      - gridcell /\$\d+,\d+\.\d+/
-    - row /Acme Corporation -\$\d+,\d+\.\d+/ [level=2]:
+    - row "Acme Corporation" [level=2]:
       - rowheader "Acme Corporation"
-      - gridcell /-\$\d+,\d+\.\d+/
-    - row /Hooli -\$\d+,\d+\.\d+/ [level=2]:
+    - row "Hooli" [level=2]:
       - rowheader "Hooli"
-      - gridcell /-\$\d+,\d+\.\d+/
-    - row /Initech \$\d+,\d+\.\d+/ [level=2]:
+    - row "Initech" [level=2]:
       - rowheader "Initech"
-      - gridcell /\$\d+,\d+\.\d+/
-    - row /Acme Corporation -\$\d+,\d+\.\d+/ [level=2]:
+    - row "Acme Corporation" [level=2]:
       - rowheader "Acme Corporation"
-      - gridcell /-\$\d+,\d+\.\d+/
-    - row /Hooli \$\d+,\d+\.\d+/ [level=2]:
+    - row "Hooli" [level=2]:
       - rowheader "Hooli"
-      - gridcell /\$\d+,\d+\.\d+/
-    - row /Initech \$\d+,\d+\.\d+/ [level=2]:
+    - row "Initech" [level=2]:
       - rowheader "Initech"
-      - gridcell /\$\d+,\d+\.\d+/
-    - row /Acme Corporation -\$\d+,\d+\.\d+/ [level=2]:
+    - row "Acme Corporation" [level=2]:
       - rowheader "Acme Corporation"
-      - gridcell /-\$\d+,\d+\.\d+/
-    - row /Hooli \$\d+,\d+\.\d+/ [level=2]:
+    - row "Hooli" [level=2]:
       - rowheader "Hooli"
-      - gridcell /\$\d+,\d+\.\d+/
-    - row /Initech \$\d+\.\d+/ [level=2]:
+    - row "Initech" [level=2]:
       - rowheader "Initech"
-      - gridcell /\$\d+\.\d+/
-    - row /Acme Corporation -\$\d+,\d+\.\d+/ [level=2]:
-      - rowheader "Acme Corporation"
-      - gridcell /-\$\d+,\d+\.\d+/
   - rowgroup:
-    - row /Grand total \$\d+,\d+\.\d+/:
+    - row "Grand total":
       - rowheader "Grand total"
       - gridcell
-      - gridcell /\$\d+,\d+\.\d+/
 - status
