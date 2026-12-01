@@ -1,5 +1,11 @@
 # @construkt-kit/data-grid
 
+## 0.3.1 — 2026-12-01
+
+### Fixes
+
+- Keep the scrollbars in view at rest, in a strip of their own beside the cells (`8c0d81e3`)
+
 ## 0.3.0 — 2026-11-23
 
 ### Breaking
