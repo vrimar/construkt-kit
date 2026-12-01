@@ -15,9 +15,11 @@ export {
 export { flattenLinks, isExternalHref, normalizeRoute } from "./core/nav";
 export type {
   DocsConfig,
+  DocsFileRoutesConfig,
   DocsHeading,
   DocsManifest,
   DocsPageEntry,
+  DocsPagesModuleConfig,
   DocsPlugin,
   DocsPluginContext,
   DocsRoot,

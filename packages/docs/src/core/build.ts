@@ -8,11 +8,11 @@ import { textOf } from "./mdast";
 import { flattenLinks, isExternalHref, normalizeRoute } from "./nav";
 import { parseMdx, readFrontmatter } from "./parse";
 import {
-  type RoutePage,
   clashesWith,
   handWrittenRoutes,
   routeFileFor,
   routeUrlOf,
+  writePagesModule,
   writeRouteFiles,
 } from "./routes";
 import type {
@@ -21,6 +21,7 @@ import type {
   DocsManifest,
   DocsPageEntry,
   DocsPluginContext,
+  DocsRoot,
   DocsSearchDoc,
   MdNode,
   NavLink,
@@ -46,7 +47,7 @@ interface SourcePage {
   file: string;
   root: number;
   link: NavLink;
-  routeFile: string;
+  routeFile?: string;
 }
 
 interface ParsedPage {
@@ -112,9 +113,9 @@ const decoded = (value: string, decode: (value: string) => string) => {
   }
 };
 
-const navOrder = (config: DocsConfig) =>
+const navOrder = (roots: DocsRoot[]) =>
   new Map(
-    config.roots
+    roots
       .flatMap((root) => flattenLinks(root.nav))
       .map((link, index) => [normalizeRoute(link.href), index] as const),
   );
@@ -124,13 +125,41 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
   const warnings: string[] = [];
   const resolve = (value: string) => path.resolve(cwd, value);
   const relative = (file: string) => toPosix(path.relative(cwd, file));
-  const routesRoot = resolve(config.routesRoot ?? "src/routes");
   const publicDir = resolve(config.publicDir);
+  const roots: DocsRoot[] = config.roots;
+
+  const fileRoutes =
+    config.pagesModule === undefined
+      ? { routesRoot: resolve(config.routesRoot ?? "src/routes"), headModule: config.headModule }
+      : undefined;
+  if (fileRoutes) {
+    if (!fileRoutes.headModule)
+      errors.push(
+        "headModule is required for route files; set pagesModule for a router that isn't file-based",
+      );
+    for (const root of roots)
+      if (!root.routesDir)
+        errors.push(
+          `${root.contentDir}: set its routesDir, or pagesModule for a router that isn't file-based`,
+        );
+  } else if (
+    config.headModule !== undefined ||
+    config.routesRoot !== undefined ||
+    roots.some((root) => root.routesDir !== undefined)
+  )
+    errors.push("pagesModule replaces routesDir, headModule and routesRoot: drop them");
+  if (errors.length) return { errors, warnings, pages: 0, sections: 0 };
+
+  const routesDirs = [
+    ...new Set(
+      roots.flatMap((root) => (fileRoutes && root.routesDir ? [resolve(root.routesDir)] : [])),
+    ),
+  ];
 
   const sources: SourcePage[] = [];
   const byRoute = new Map<string, SourcePage>();
 
-  for (const [rootIndex, root] of config.roots.entries()) {
+  for (const [rootIndex, root] of roots.entries()) {
     const contentDir = resolve(root.contentDir);
     const files = await listMdx(contentDir);
     if (!files) {
@@ -159,12 +188,15 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
         continue;
       }
 
-      const routeFile = routeFileFor(resolve(root.routesDir), page);
-      const served = routeUrlOf(routesRoot, routeFile);
-      if (served !== route)
-        errors.push(
-          `${relative(file)}: its route file ${relative(routeFile)} would serve ${served === undefined ? "no URL of its own" : `${served}/`}, not ${route}/`,
-        );
+      let routeFile: string | undefined;
+      if (fileRoutes && root.routesDir) {
+        routeFile = routeFileFor(resolve(root.routesDir), page);
+        const served = routeUrlOf(fileRoutes.routesRoot, routeFile);
+        if (served !== route)
+          errors.push(
+            `${relative(file)}: its route file ${relative(routeFile)} would serve ${served === undefined ? "no URL of its own" : `${served}/`}, not ${route}/`,
+          );
+      }
 
       const source = { route, file, root: rootIndex, link, routeFile };
       sources.push(source);
@@ -172,14 +204,19 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
     }
   }
 
-  const handWritten = (
-    await Promise.all(
-      config.roots.map((root) => handWrittenRoutes(routesRoot, resolve(root.routesDir))),
-    )
-  ).flat();
+  const handWritten = fileRoutes
+    ? (
+        await Promise.all(routesDirs.map((dir) => handWrittenRoutes(fileRoutes.routesRoot, dir)))
+      ).flat()
+    : [];
   for (const source of sources) {
     for (const hand of handWritten) {
-      if (hand.route === source.route && clashesWith(hand, routesRoot, source.routeFile))
+      if (
+        fileRoutes &&
+        source.routeFile &&
+        hand.route === source.route &&
+        clashesWith(hand, fileRoutes.routesRoot, source.routeFile)
+      )
         errors.push(
           `${relative(source.file)} serves ${source.route}/, which the hand-written ${relative(hand.file)} serves too`,
         );
@@ -189,15 +226,13 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
     ...handWritten.map((hand) => hand.route),
     ...(config.knownRoutes ?? []).map(normalizeRoute),
   ]);
-  const bases = config.roots
-    .map((root) => normalizeRoute(root.base))
-    .filter((base) => base !== "/");
+  const bases = roots.map((root) => normalizeRoute(root.base)).filter((base) => base !== "/");
   const underBase = (route: string) =>
     bases.some((base) => route === base || route.startsWith(`${base}/`));
 
   const resolvesTo = (route: string) => byRoute.has(route) || known.has(route);
 
-  for (const root of config.roots) {
+  for (const root of roots) {
     for (const link of flattenLinks(root.nav)) {
       if (isExternalHref(link.href)) continue;
       const route = normalizeRoute(link.href);
@@ -226,7 +261,7 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
   const parsed: ParsedPage[] = [];
   const searchDocs: DocsSearchDoc[] = [];
   const rootDates = await Promise.all(
-    config.roots.map((root, index) =>
+    roots.map((root, index) =>
       lastCommitDates(
         resolve(root.contentDir),
         sources.filter((source) => source.root === index).map((source) => source.file),
@@ -236,7 +271,7 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
   for (const [index, dates] of rootDates.entries()) {
     if (!dates)
       warnings.push(
-        `${config.roots[index]?.contentDir} is in a shallow git clone, so its pages get no lastModified; check out the full history`,
+        `${roots[index]?.contentDir} is in a shallow git clone, so its pages get no lastModified; check out the full history`,
       );
   }
   const commitDates = new Map(rootDates.flatMap((dates) => [...(dates ?? [])]));
@@ -273,7 +308,7 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
     if (aliases === null) errors.push(`${file}: frontmatter aliases: must be a list of words`);
 
     const title = source.link.title;
-    const top = config.roots[source.root]?.nav.find(
+    const top = roots[source.root]?.nav.find(
       (node) => node.kind === "branch" && flattenLinks(node.children).includes(source.link),
     );
     const section = top?.kind === "branch" ? top.title : undefined;
@@ -380,7 +415,7 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
 
   for (const page of parsed) for (const link of page.links) checkLink(page, link);
 
-  const order = navOrder(config);
+  const order = navOrder(roots);
   const byNavOrder = (a: string, b: string) => (order.get(a) ?? 0) - (order.get(b) ?? 0);
   for (const [route, entry] of pages)
     entry.backlinks = [...(linkers.get(route) ?? [])].sort(byNavOrder);
@@ -404,7 +439,9 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
 
   for (const plugin of config.plugins ?? []) await plugin.finish?.(ctx);
 
-  const routePages = sources.filter((source) => pages.has(source.route)) satisfies RoutePage[];
+  const built = sources
+    .filter((source) => pages.has(source.route))
+    .sort((a, b) => byNavOrder(a.route, b.route));
 
   if (errors.length) return { errors, warnings, pages: pages.size, sections: searchDocs.length };
 
@@ -431,7 +468,7 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
     return `- [${page.title}](${siteUrl}${page.markdown})${summary ? `: ${summary}` : ""}`;
   };
 
-  const sections = config.roots.flatMap((root) => {
+  const sections = roots.flatMap((root) => {
     const listOf = (nodes: NavNode[]) =>
       flattenLinks(nodes)
         .filter((link) => !link.external && !isExternalHref(link.href))
@@ -469,12 +506,17 @@ export const buildDocs = async (config: DocsConfig, { cwd, dev }: BuildOptions) 
     `${[llmsHeader, ...fullPages].join("\n\n---\n\n")}\n`,
   );
 
-  await writeRouteFiles({
-    routesRoot,
-    routesDirs: [...new Set(config.roots.map((root) => resolve(root.routesDir)))],
-    headModule: config.headModule,
-    pages: routePages,
-  });
+  if (fileRoutes)
+    await writeRouteFiles({
+      routesRoot: fileRoutes.routesRoot,
+      routesDirs,
+      headModule: fileRoutes.headModule,
+      pages: built.flatMap(({ route, file, routeFile }) =>
+        routeFile ? [{ route, file, routeFile }] : [],
+      ),
+    });
+  else if (config.pagesModule !== undefined)
+    await writePagesModule(resolve(config.pagesModule), built);
 
   return { errors, warnings, pages: pages.size, sections: searchDocs.length };
 };

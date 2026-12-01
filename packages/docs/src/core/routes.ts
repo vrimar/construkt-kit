@@ -102,8 +102,12 @@ export interface WriteRoutesOptions {
   pages: RoutePage[];
 }
 
+const importPath = (fromFile: string, file: string) => {
+  const relative = toPosix(path.relative(path.dirname(fromFile), file));
+  return /^\.\.?\//.test(relative) ? relative : `./${relative}`;
+};
+
 const routeSource = (page: RoutePage, routesRoot: string, headModule: string) => {
-  const content = toPosix(path.relative(path.dirname(page.routeFile), page.file));
   const id = routeIdOf(routesRoot, page.routeFile);
   const route = normalizeRoute(page.route);
 
@@ -113,7 +117,7 @@ const routeSource = (page: RoutePage, routesRoot: string, headModule: string) =>
     ``,
     `import { pageHead } from ${JSON.stringify(headModule)};`,
     ``,
-    `import Content from ${JSON.stringify(/^\.\.?\//.test(content) ? content : `./${content}`)};`,
+    `import Content from ${JSON.stringify(importPath(page.routeFile, page.file))};`,
     ``,
     `export const Route = createFileRoute(${JSON.stringify(id)})({`,
     `  head: () => pageHead(${JSON.stringify(route)}),`,
@@ -143,3 +147,25 @@ export const writeRouteFiles = async ({
     await writeIfChanged(page.routeFile, routeSource(page, routesRoot, headModule));
   }
 };
+
+export interface ModulePage {
+  route: string;
+  file: string;
+}
+
+export const writePagesModule = (moduleFile: string, pages: ModulePage[]) =>
+  writeIfChanged(
+    moduleFile,
+    [
+      GENERATED_MARKER,
+      `import type { ComponentType } from "react";`,
+      ``,
+      `export const pages: Record<string, () => Promise<{ default: ComponentType }>> = {`,
+      ...pages.map(
+        (page) =>
+          `  ${JSON.stringify(normalizeRoute(page.route))}: () => import(${JSON.stringify(importPath(moduleFile, page.file))}),`,
+      ),
+      `};`,
+      ``,
+    ].join("\n"),
+  );

@@ -138,25 +138,20 @@ export interface DocsRoot {
   contentDir: string;
   /** Route prefix of the root's pages: `"/docs"`, or `""` for pages at the site root. */
   base: string;
-  /** Directory the generated route files go in, inside `routesRoot`. */
-  routesDir: string;
+  /** Directory the generated route files go in, inside `routesRoot`. Not with `pagesModule`. */
+  routesDir?: string;
   nav: NavNode[];
   /** Heading for the root's top-level pages in `llms.txt`. */
   title?: string;
 }
 
-export interface DocsConfig {
-  roots: DocsRoot[];
-  /** Import specifier the generated route files take `pageHead(route)` from. */
-  headModule: string;
+interface DocsConfigBase {
   manifestPath: string;
   /** URL path of the search index; the file is written under `publicDir`. */
   searchIndexPath: string;
   publicDir: string;
   /** Origin the `llms.txt` links and markdown copies point at. */
   siteUrl: string;
-  /** TanStack Router's routes directory. Default `src/routes`. */
-  routesRoot?: string;
   /**
    * Routes outside the docs that pages may link to. When given, every internal link must
    * resolve to a page, a hand-written route or one of these.
@@ -170,3 +165,27 @@ export interface DocsConfig {
   /** Extra files or directories `--dev` reloads the config on, such as the nav modules. */
   watch?: string[];
 }
+
+/** One TanStack file route per page, written under each root's `routesDir`. */
+export interface DocsFileRoutesConfig extends DocsConfigBase {
+  roots: (DocsRoot & { routesDir: string })[];
+  /** Import specifier the generated route files take `pageHead(route)` from. */
+  headModule: string;
+  /** TanStack Router's routes directory. Default `src/routes`. */
+  routesRoot?: string;
+  pagesModule?: never;
+}
+
+/**
+ * One module mapping each page's route to a lazy import of its MDX, for a router that isn't
+ * file-based. Links to the site's own routes resolve only through `knownRoutes`.
+ */
+export interface DocsPagesModuleConfig extends DocsConfigBase {
+  roots: (DocsRoot & { routesDir?: never })[];
+  /** Path of the generated module, which exports `pages` keyed like the manifest. */
+  pagesModule: string;
+  headModule?: never;
+  routesRoot?: never;
+}
+
+export type DocsConfig = DocsFileRoutesConfig | DocsPagesModuleConfig;

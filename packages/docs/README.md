@@ -58,6 +58,28 @@ export default defineConfig({ designSystem: "@construkt-kit/ui", presets: [docsP
 Paths in the config resolve against its directory. The CLI loads it with `tsx`, so the config and the nav it imports may
 use the site's `tsconfig` paths.
 
+### A router that isn't file-based
+
+Set `pagesModule` instead of each root's `routesDir`, `headModule` and `routesRoot`. The CLI then writes one module that
+exports `pages`: each route, keyed like the manifest, to a lazy import of its MDX. The site serves them from one route:
+
+```ts
+// docs.config.ts
+roots: [{ contentDir: "content", base: "/docs", nav: docsNav }],
+pagesModule: "src/docs/pages.gen.ts",
+knownRoutes: ["/", "/projects"],
+```
+
+```tsx
+const lazyPages = Object.fromEntries(
+  Object.entries(pages).map(([route, load]) => [route, lazy(load)]),
+);
+
+const Page = lazyPages[normalizeRoute(pathname)]; // undefined: not a docs page
+```
+
+With no route files to read, a link to one of the site's own routes resolves only through `knownRoutes`.
+
 ## The nav and the pages
 
 Each root's `nav` is a typed tree of `NavLink` (`href`, `title`, optional `match` and `external`) and `NavBranch`
@@ -77,8 +99,9 @@ from the app survives a reworded heading.
 - a link to a page that doesn't exist, or to a `#heading` the page doesn't have. Links under a non-empty `base` are
   always checked; with `knownRoutes` set, every site-internal link is
 - an MDX element with no `markdown` lowering, or a `{expression}` other than a comment, since neither has a markdown form
-- a page whose URL a hand-written route also serves (a layout above it is fine), or whose file name TanStack reads as
-  route syntax (`_draft`, `(group)`, `$id`, `route`, `lazy`), so its route file would serve another URL
+- with route files, a page whose URL a hand-written route also serves (a layout above it is fine), or whose file name
+  TanStack reads as route syntax (`_draft`, `(group)`, `$id`, `route`, `lazy`), so its route file would serve another URL
+- a config that sets both `pagesModule` and route-file options, or neither
 - anything a plugin reports through `ctx.error`
 
 On an error nothing is written, so the last good output stays. `--dev` rebuilds on every change to the content, the
@@ -93,6 +116,7 @@ config and `watch`, prints errors and keeps watching.
 | `publicDir/llms.txt`, `llms-full.txt` | The page index and every page in one file, linking the markdown copies                                     |
 | `publicDir/<route>.md`                | Each page as plain markdown, site links made absolute                                                      |
 | `routesDir/<path>.tsx`                | `createFileRoute` rendering the page, with `head: () => pageHead(route)`                                   |
+| `pagesModule`                         | Instead of route files: `pages`, each route to `() => import(<page>.mdx)`                                  |
 
 The last commit date needs the full git history; in a shallow clone pages get none and the build warns.
 

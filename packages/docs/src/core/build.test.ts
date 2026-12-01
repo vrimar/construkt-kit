@@ -106,6 +106,34 @@ test("a dotted page name gets an escaped route file that serves its URL", async 
   );
 });
 
+test("a pages module keys each page by its route and imports its MDX from the module's folder", async () => {
+  const cwd = await site({ "content/a/index.mdx": "A.\n", "content/b.mdx": "B.\n" });
+  const modular: DocsConfig = {
+    roots: [
+      {
+        contentDir: "content",
+        base: "/docs",
+        nav: [
+          { kind: "link", id: "a", title: "A", href: "/docs/a/" },
+          { kind: "link", id: "b", title: "B", href: "/docs/b/" },
+        ],
+      },
+    ],
+    pagesModule: "src/docs/pages.gen.ts",
+    manifestPath: "manifest.json",
+    searchIndexPath: "/docs/search.json",
+    publicDir: "public",
+    siteUrl: "https://example.test",
+  };
+
+  const result = await buildDocs(modular, { cwd, dev: false });
+
+  expect(result.errors).toEqual([]);
+  const source = await readFile(path.join(cwd, "src/docs/pages.gen.ts"), "utf8");
+  expect(source).toContain('"/docs/a": () => import("../../content/a/index.mdx"),');
+  expect(source).toContain('"/docs/b": () => import("../../content/b.mdx"),');
+});
+
 test("a page name TanStack reads as route syntax fails the build", async () => {
   const cwd = await site({ "content/_a.mdx": "A.\n", "content/b.mdx": "B.\n" });
   const pathless: DocsConfig = {
