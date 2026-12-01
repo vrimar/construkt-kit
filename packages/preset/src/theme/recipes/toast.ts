@@ -16,6 +16,56 @@ export const toastGlobalVars: GlobalVarsDefinition = {
   "--toast-frontmost-height": { syntax: "<length>", inherits: true, initialValue: "0px" },
 };
 
+const inset = (side: "start" | "end", space: 4 | 10) =>
+  `calc(var(--toast-safe-${side}) + {spacing.${space}})`;
+
+const alongStart = {
+  alignItems: "flex-start",
+  insetInlineStart: { base: inset("start", 10), mdDown: inset("start", 4) },
+  insetInlineEnd: { mdDown: inset("end", 4) },
+} as const;
+
+const alongCentre = {
+  alignItems: "center",
+  insetInlineStart: { base: "50%", mdDown: inset("start", 4) },
+  insetInlineEnd: { mdDown: inset("end", 4) },
+} as const;
+
+const alongEnd = {
+  alignItems: "flex-end",
+  insetInlineStart: { mdDown: inset("start", 4) },
+  insetInlineEnd: { base: inset("end", 10), mdDown: inset("end", 4) },
+} as const;
+
+const atBottom = {
+  group: {
+    top: "auto",
+    bottom: {
+      base: "calc(env(safe-area-inset-bottom, 0px) + {spacing.10})",
+      mdDown: "calc(env(safe-area-inset-bottom, 0px) + {spacing.4})",
+    },
+  },
+  root: {
+    "--toast-exit-y": "calc(var(--toast-rest-y) + 100%)",
+    top: "auto",
+    bottom: "0",
+    _after: { bottom: "auto", top: "100%" },
+    _expanded: {
+      "--toast-rest-y":
+        "calc((var(--toast-offset-y) + var(--toast-index) * var(--toast-gap)) * -1)",
+    },
+    _collapsed: {
+      _notFirst: {
+        "--toast-rest-y": "calc(var(--toast-index) * var(--toast-gap) * -1)",
+        "--toast-exit-y": "40%",
+      },
+    },
+    _swipeDown: {
+      "--toast-y": "calc(var(--toast-rest-y) + 100%)",
+    },
+  },
+} as const;
+
 export const toast = defineSlotRecipe({
   className: "toast",
   slots: ["group", "root", "indicator", "title", "description", "actionTrigger", "closeTrigger"],
@@ -24,18 +74,18 @@ export const toast = defineSlotRecipe({
       ...floatingPositioner,
       "--toast-gap": "{spacing.4}",
       "--toast-frontmost-height": "0px",
+      "--toast-safe-start": "env(safe-area-inset-left, 0px)",
+      "--toast-safe-end": "env(safe-area-inset-right, 0px)",
+      "&[dir=rtl]": {
+        "--toast-safe-start": "env(safe-area-inset-right, 0px)",
+        "--toast-safe-end": "env(safe-area-inset-left, 0px)",
+      },
       position: "fixed",
       display: "flex",
       flexDirection: "column",
-      alignItems: "flex-end",
       width: "auto",
       height: "auto",
       top: "max(env(safe-area-inset-top, 0px), {sizes.20})",
-      insetInlineStart: { mdDown: "4" },
-      insetInlineEnd: {
-        base: "calc(env(safe-area-inset-right, 0px) + {spacing.10})",
-        mdDown: "calc(env(safe-area-inset-right, 0px) + {spacing.4})",
-      },
     },
     root: {
       ...initialValues(toastGlobalVars, [
@@ -152,35 +202,12 @@ export const toast = defineSlotRecipe({
   },
   variants: {
     placement: {
-      "top-end": {},
-      "bottom-end": {
-        group: {
-          top: "auto",
-          bottom: {
-            base: "calc(env(safe-area-inset-bottom, 0px) + {spacing.10})",
-            mdDown: "calc(env(safe-area-inset-bottom, 0px) + {spacing.4})",
-          },
-        },
-        root: {
-          "--toast-exit-y": "calc(var(--toast-rest-y) + 100%)",
-          top: "auto",
-          bottom: "0",
-          _after: { bottom: "auto", top: "100%" },
-          _expanded: {
-            "--toast-rest-y":
-              "calc((var(--toast-offset-y) + var(--toast-index) * var(--toast-gap)) * -1)",
-          },
-          _collapsed: {
-            _notFirst: {
-              "--toast-rest-y": "calc(var(--toast-index) * var(--toast-gap) * -1)",
-              "--toast-exit-y": "40%",
-            },
-          },
-          _swipeDown: {
-            "--toast-y": "calc(var(--toast-rest-y) + 100%)",
-          },
-        },
-      },
+      "top-start": { group: alongStart },
+      top: { group: alongCentre },
+      "top-end": { group: alongEnd },
+      "bottom-start": { group: { ...atBottom.group, ...alongStart }, root: atBottom.root },
+      bottom: { group: { ...atBottom.group, ...alongCentre }, root: atBottom.root },
+      "bottom-end": { group: { ...atBottom.group, ...alongEnd }, root: atBottom.root },
     },
     status: {
       info: { indicator: { color: "info" } },

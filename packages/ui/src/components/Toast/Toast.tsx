@@ -79,6 +79,16 @@ function raise(group: HTMLElement) {
   group.showPopover();
 }
 
+function swipeDirectionsAt(placement: ToastPlacement, rtl: boolean): readonly SwipeDirection[] {
+  const [edge, side] = placement.split("-");
+  const start: SwipeDirection = rtl ? "right" : "left";
+  const end: SwipeDirection = rtl ? "left" : "right";
+  const away: SwipeDirection = edge === "bottom" ? "down" : "up";
+  if (side === "start") return [away, start];
+  if (side === "end") return [away, end];
+  return [away, start, end];
+}
+
 function findOpenToast(roots: Element[], from: number, step: number) {
   for (let index = from; index >= 0 && index < roots.length; index += step) {
     const root = roots[index];
@@ -89,7 +99,8 @@ function findOpenToast(roots: Element[], from: number, step: number) {
 
 export interface ToasterProps {
   /**
-   * Where the toasts stack: `bottom-end` keeps them off controls along the top of the page.
+   * Where the toasts stack: along the top or bottom of the viewport, at its start, centre or end. A
+   * `bottom` placement keeps them off controls along the top of the page. On a phone they span its width.
    * @default "top-end"
    */
   placement?: ToastPlacement | undefined;
@@ -316,10 +327,7 @@ export function Toaster({ placement = "top-end" }: ToasterProps = {}) {
     if (!isPageHidden()) store.resume();
   }, [api, count]);
 
-  const swipeDirections: readonly SwipeDirection[] = [
-    placement === "bottom-end" ? "down" : "up",
-    dir === "rtl" ? "left" : "right",
-  ];
+  const swipeDirections = swipeDirectionsAt(placement, dir === "rtl");
   const frontmostHeight = toasts.length > 0 ? heights.get(toasts[0].instance) : undefined;
   const offsets = toasts.map((_, index) =>
     toasts.slice(0, index).reduce((sum, above) => sum + (heights.get(above.instance) ?? 0), 0),

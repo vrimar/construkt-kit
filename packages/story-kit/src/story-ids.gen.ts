@@ -2231,6 +2231,30 @@ export const stories = {
     title: "Components/Toast",
     tags: ["open-state"],
   },
+  "components-toast--stacked-at-bottom-center": {
+    file: "packages/ui/src/components/Toast/Toast.stories.tsx",
+    exportName: "StackedAtBottomCenter",
+    title: "Components/Toast",
+    tags: ["open-state"],
+  },
+  "components-toast--stacked-at-bottom-start": {
+    file: "packages/ui/src/components/Toast/Toast.stories.tsx",
+    exportName: "StackedAtBottomStart",
+    title: "Components/Toast",
+    tags: ["open-state"],
+  },
+  "components-toast--stacked-at-top-center": {
+    file: "packages/ui/src/components/Toast/Toast.stories.tsx",
+    exportName: "StackedAtTopCenter",
+    title: "Components/Toast",
+    tags: ["open-state"],
+  },
+  "components-toast--stacked-at-top-start": {
+    file: "packages/ui/src/components/Toast/Toast.stories.tsx",
+    exportName: "StackedAtTopStart",
+    title: "Components/Toast",
+    tags: ["open-state"],
+  },
   "components-togglegroup--default": {
     file: "packages/ui/src/components/ToggleGroup/ToggleGroup.stories.tsx",
     exportName: "Default",

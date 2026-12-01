@@ -1,6 +1,6 @@
-const PLACEMENTS = ["top-end", "bottom-end"] as const;
+const PLACEMENTS = ["top-start", "top", "top-end", "bottom-start", "bottom", "bottom-end"] as const;
 
-/** Where `<Toaster />` stacks its toasts: at the top or bottom end of the viewport. */
+/** Where `<Toaster />` stacks its toasts: along the top or bottom of the viewport, at its start, centre or end. */
 export type ToastPlacement = (typeof PLACEMENTS)[number];
 
 export const toastRegionLabel = (placement: ToastPlacement) =>

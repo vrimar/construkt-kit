@@ -117,6 +117,30 @@ export const StackedAtBottom = meta.story({
   render: () => <StackedToasts expanded={false} />,
 });
 
+export const StackedAtTopStart = meta.story({
+  tags: ["open-state"],
+  parameters: { toasterPlacement: "top-start" },
+  render: () => <StackedToasts expanded={false} />,
+});
+
+export const StackedAtTopCenter = meta.story({
+  tags: ["open-state"],
+  parameters: { toasterPlacement: "top" },
+  render: () => <StackedToasts expanded={false} />,
+});
+
+export const StackedAtBottomStart = meta.story({
+  tags: ["open-state"],
+  parameters: { toasterPlacement: "bottom-start" },
+  render: () => <StackedToasts expanded={false} />,
+});
+
+export const StackedAtBottomCenter = meta.story({
+  tags: ["open-state"],
+  parameters: { toasterPlacement: "bottom" },
+  render: () => <StackedToasts expanded={false} />,
+});
+
 export const ReplacedById = meta.story({
   render: () => (
     <Wrap gap="2">
