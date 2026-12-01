@@ -1,6 +1,6 @@
 {
   "name": "@construkt-kit/docs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MDX docs engine for Construkt Kit sites: a build-time manifest with link checks, search, llms.txt, and the docs layout components",
   "license": "MIT",
   "repository": {
