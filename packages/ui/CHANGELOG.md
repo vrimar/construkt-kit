@@ -1,5 +1,11 @@
 # @construkt-kit/ui
 
+## 0.17.1 — 2026-12-01
+
+### Fixes
+
+- Let Toaster stack toasts centred or at the start, top or bottom (`72db7cb5`)
+
 ## 0.17.0 — 2026-11-27
 
 ### Features
