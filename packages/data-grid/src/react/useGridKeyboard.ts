@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import {
+  RANGE_COMMANDS,
   SELECTING_COMMANDS,
   SELECTION_COMMANDS,
   commandsFor,
@@ -67,7 +68,11 @@ export function useGridKeyboard(
     if (event.defaultPrevented || isComposingEvent(event)) return;
     const shortcut = shortcuts.find((item) => matchesShortcut(event.nativeEvent, item));
     const bound = shortcut === undefined ? [] : commandsFor(keymap, shortcut);
-    const names = keyboardSelection ? bound : bound.filter((name) => !SELECTING_COMMANDS.has(name));
+    const names = bound.filter(
+      (name) =>
+        (keyboardSelection || !SELECTING_COMMANDS.has(name)) &&
+        (core.selection.allowsRanges || !RANGE_COMMANDS.has(name)),
+    );
     const before = { selection: core.selection.selection, ranges: core.selection.ranges };
     if (names.some((name) => core.runCommand(name))) {
       event.preventDefault();

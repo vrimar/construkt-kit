@@ -76,6 +76,11 @@ export const SELECTING_COMMANDS: ReadonlySet<string> = new Set<BuiltInCommand>([
   "toggleRowSelected",
 ]);
 
+export const RANGE_COMMANDS: ReadonlySet<string> = new Set<BuiltInCommand>([
+  ...EXTEND_COMMANDS,
+  "selectAll",
+]);
+
 export const SELECTION_COMMANDS: ReadonlySet<string> = new Set([
   ...SELECTING_COMMANDS,
   "clearSelection",

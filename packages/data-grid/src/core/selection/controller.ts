@@ -48,6 +48,8 @@ export interface SelectionOptions<TRow> {
   /** Cell ranges. Controlled when given; a drag calls `onCellSelectionChange` once, on release. */
   cellSelection?: readonly CellRange[];
   onCellSelectionChange?: (ranges: readonly CellRange[]) => void;
+  /** `false` stops the user selecting cell ranges: a click, drag, Shift or Mod only moves the active cell. Default `true`. */
+  rangeSelection?: boolean;
   /** Called once a click, drag or key that selects has finished. */
   onSelectionEnd?: (details: SelectionDetails) => void;
   /** Adds a pinned checkbox column that selects rows; Space toggles the active row. */
@@ -62,6 +64,7 @@ export const SELECTION_OPTION_KEYS = {
   selectionMode: true,
   cellSelection: true,
   onCellSelectionChange: true,
+  rangeSelection: true,
   onSelectionEnd: true,
   checkboxSelection: true,
 } as const satisfies Record<keyof SelectionOptions<unknown>, true>;
@@ -160,6 +163,8 @@ export class GridSelection<TRow, TNode> {
     if (this.committed.value !== beforeRanges) {
       this.host.channels.notify(SELECTION_CHANNELS.selection);
       this.notifyRanges();
+    } else if (options.rangeSelection !== previous.rangeSelection) {
+      this.notifyRanges();
     }
   }
 
@@ -174,6 +179,10 @@ export class GridSelection<TRow, TNode> {
 
   get mode(): SelectionMode {
     return this.options().selectionMode ?? "multiple";
+  }
+
+  get allowsRanges(): boolean {
+    return this.options().rangeSelection !== false;
   }
 
   get selection(): EntitySelection | null {
@@ -367,6 +376,10 @@ export class GridSelection<TRow, TNode> {
   }
 
   pressCell(position: CellPosition, { extend, add }: { extend: boolean; add: boolean }): void {
+    if (!this.allowsRanges) {
+      this.host.setActiveCell(position, { reveal: false });
+      return;
+    }
     const active = this.host.activePosition();
     const cell = this.host.addressOf(position);
     if (!cell) return;
@@ -385,6 +398,7 @@ export class GridSelection<TRow, TNode> {
   }
 
   dragTo(position: CellPosition): void {
+    if (!this.allowsRanges) return;
     const ranges = this.transient ?? this.committed.value;
     const end = this.host.addressOf(position);
     const active = this.host.activePosition();
@@ -399,6 +413,7 @@ export class GridSelection<TRow, TNode> {
   }
 
   dragHandle(fixed: CellPosition, moving: CellPosition): void {
+    if (!this.allowsRanges) return;
     const start = this.host.addressOf(fixed);
     const end = this.host.addressOf(moving);
     if (!start || !end) return;
@@ -420,7 +435,7 @@ export class GridSelection<TRow, TNode> {
 
   extend(command: ExtendCommand): boolean {
     const active = this.host.activePosition();
-    if (!active) return false;
+    if (!active || !this.allowsRanges) return false;
     const ranges = this.committed.value;
     const last = ranges.at(-1);
     const start = (last && this.host.positionOf(last.start)) || active;
@@ -458,6 +473,7 @@ export class GridSelection<TRow, TNode> {
   }
 
   selectAllCells(): boolean {
+    if (!this.allowsRanges) return false;
     const { rowCount } = this.host;
     const columnCount = this.host.columns.leaves.length;
     const start = this.host.addressOf({ row: 0, column: 0 });

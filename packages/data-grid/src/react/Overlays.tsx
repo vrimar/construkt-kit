@@ -112,6 +112,7 @@ function useRangeHandleDrag(core: AnyGridCore) {
 }
 
 const handleRectOf = (core: AnyGridCore): IndexRect | null => {
+  if (!core.selection.allowsRanges) return null;
   const active = core.activePosition();
   return core.selection.rangeRects().at(-1) ?? (active && rectBetween(active, active));
 };

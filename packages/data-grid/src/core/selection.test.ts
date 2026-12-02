@@ -69,6 +69,20 @@ test("onSelectionEnd reports a drag's range while cellSelection is controlled", 
   ]);
 });
 
+test("rangeSelection false lets no press, drag, key or select-all make a range", () => {
+  const core = grid([{ id: "a" }, { id: "b" }], { rangeSelection: false });
+
+  core.selection.pressCell({ row: 0, column: 0 }, { extend: false, add: false });
+  core.selection.dragTo({ row: 1, column: 1 });
+  core.selection.pressCell({ row: 2, column: 1 }, { extend: true, add: true });
+  core.selection.releaseDrag();
+  core.runCommand("extendDown");
+  core.runCommand("selectAll");
+
+  expect(core.selection.rangeRects()).toEqual([]);
+  expect(core.activePosition()).toEqual({ row: 2, column: 1 });
+});
+
 test("TSV quotes a field holding a tab, a line break or a quote, doubling the quote", () => {
   expect(
     encodeTsv([
