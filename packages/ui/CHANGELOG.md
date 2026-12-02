@@ -1,5 +1,11 @@
 # @construkt-kit/ui
 
+## 0.17.2 — 2026-12-02
+
+### Fixes
+
+- End a drag let go over no target at once, without the browser's fly-back (`aaf7080e`)
+
 ## 0.17.1 — 2026-12-01
 
 ### Fixes
