@@ -1,6 +1,6 @@
 {
   "name": "@construkt-kit/data-grid",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Virtualized, Excel-like data grid for Construkt Kit apps",
   "license": "MIT",
   "repository": {

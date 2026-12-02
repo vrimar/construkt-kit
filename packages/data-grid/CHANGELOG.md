@@ -1,5 +1,11 @@
 # @construkt-kit/data-grid
 
+## 0.4.0 — 2026-12-01
+
+### Features
+
+- Let rangeSelection false stop the user selecting cell ranges (`a3ce1d60`)
+
 ## 0.3.1 — 2026-12-01
 
 ### Fixes
