@@ -243,9 +243,27 @@ type HostOption =
   | "canDropAcross"
   | "onDropAcross";
 
+/** The placeholder rows `loadingStyle="quiet"` draws while there are no rows. */
+export interface PlaceholderRowsOptions {
+  /** Default 6. */
+  count?: number;
+  /** px. Defaults to the size's row height. */
+  height?: number;
+  /** Bars stacked in each cell, one per line of text. Default 1. */
+  lines?: number;
+}
+
 export interface DataGridOwnProps<TRow>
   extends DataGridVariantProps, Omit<GridOptions<TRow, ReactNode>, HostOption> {
   loading?: boolean;
+  /**
+   * How `loading` shows. `"overlay"`: a spinner in place of rows while there are none, and a spinner
+   * over the rows on screen. `"quiet"`: placeholder rows in the columns' shape while there are none,
+   * and the rows on screen fading back after a moment. Both announce `labels.loading`.
+   * @default "overlay"
+   */
+  loadingStyle?: "overlay" | "quiet";
+  placeholderRows?: PlaceholderRowsOptions;
   /** Shown in place of rows when there are none. */
   emptyState?: ReactNode;
   toolbar?: ReactNode;

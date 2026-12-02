@@ -1,0 +1,23 @@
+- grid "Crosstab":
+  - rowgroup:
+    - row "Question / Answer Total Gender Age Region":
+      - columnheader "Question / Answer":
+        - paragraph: Question / Answer
+      - columnheader "Total"
+      - columnheader "Gender"
+      - columnheader "Age"
+      - columnheader "Region"
+    - row /Male Female \d+–\d+ \d+–\d+ \d+\+ North South East West/:
+      - columnheader "Male"
+      - columnheader "Female"
+      - columnheader /\d+–\d+/
+      - columnheader /\d+–\d+/
+      - columnheader /\d+\+/
+      - columnheader "North"
+      - columnheader "South"
+      - columnheader "East"
+      - columnheader "West"
+  - rowgroup
+  - row "Loading rows":
+    - gridcell "Loading rows"
+- status

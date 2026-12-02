@@ -1,0 +1,14 @@
+- grid "Crosstab":
+  - rowgroup:
+    - row "Question / Answer Total Gender":
+      - columnheader "Question / Answer":
+        - paragraph: Question / Answer
+      - columnheader "Total"
+      - columnheader "Gender"
+    - row "Male Female":
+      - columnheader "Male"
+      - columnheader "Female"
+  - rowgroup
+  - row "Loading rows":
+    - gridcell "Loading rows"
+- status

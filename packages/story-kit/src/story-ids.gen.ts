@@ -2579,6 +2579,18 @@ export const stories = {
     title: "Data/DataGrid",
     tags: ["phone-only"],
   },
+  "data-datagrid--quiet-loading": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "QuietLoading",
+    title: "Data/DataGrid",
+    tags: [],
+  },
+  "data-datagrid--quiet-reloading": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "QuietReloading",
+    title: "Data/DataGrid",
+    tags: [],
+  },
   "data-datagrid--reorder": {
     file: "packages/data-grid/src/react/DataGrid.stories.tsx",
     exportName: "Reorder",

@@ -24,7 +24,7 @@ import { GridContexts } from "./context";
 import { ColumnDropLayer, DragGhost, RowDropMarker } from "./DropIndicators";
 import { ariaRows, geometryVars } from "./geometry";
 import { GridHeader } from "./GridHeader";
-import { BodyRows, PinnedBand, type RowShared, StickyParents } from "./GridRow";
+import { BodyRows, PinnedBand, PlaceholderRows, type RowShared, StickyParents } from "./GridRow";
 import { ColumnOutlines, RowOutlines } from "./Outlines";
 import { Overlays } from "./Overlays";
 import { dataGrid } from "./recipe";
@@ -88,6 +88,8 @@ const DATA_GRID_OWN_KEYS: Readonly<Record<OwnKey, true>> = {
   striped: true,
   gridLines: true,
   loading: true,
+  loadingStyle: true,
+  placeholderRows: true,
   emptyState: true,
   toolbar: true,
   statusBar: true,
@@ -132,6 +134,8 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
   ] = splitGridOptions(props, DATA_GRID_OWN_KEYS);
   const {
     loading = false,
+    loadingStyle = "overlay",
+    placeholderRows,
     emptyState,
     toolbar,
     statusBar,
@@ -237,6 +241,7 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
   const rowCount = core.rowCount;
   const columnCount = columns.leaves.length;
   const isEmpty = rowCount === 0;
+  const quiet = loadingStyle === "quiet";
   const aria = ariaRows(core);
   const columnsKey = core.renderedColumns().join(",");
   const renderedColumns = useMemo(
@@ -270,6 +275,7 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
         ref={composedRootRef}
         className={className ? `${classes.root} ${className}` : classes.root}
         style={{ ...geometry, ...style }}
+        data-loading={loading ? loadingStyle : undefined}
       >
         {toolbar != null && <div className={classes.toolbar}>{toolbar}</div>}
         <span
@@ -397,6 +403,17 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
                     )}
                   </div>
                 </div>
+                {isEmpty && loading && quiet && (
+                  <PlaceholderRows
+                    core={core}
+                    classes={classes}
+                    renderedColumns={renderedColumns}
+                    gutter={rowNumbers}
+                    count={placeholderRows?.count ?? 6}
+                    rowHeight={placeholderRows?.height}
+                    lines={placeholderRows?.lines ?? 1}
+                  />
+                )}
                 {isEmpty && (
                   <div
                     role="row"
@@ -406,11 +423,12 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
                       role="gridcell"
                       className={classes.empty}
                       aria-colspan={Math.max(1, columnCount)}
+                      data-quiet={(loading && quiet) || undefined}
                       style={{ width: core.viewport.width || undefined }}
                     >
                       {loading ? (
                         <>
-                          <Spinner />
+                          {!quiet && <Spinner />}
                           {labels.loading}
                         </>
                       ) : (
@@ -434,7 +452,7 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
             </ScrollArea.Content>
           </ScrollArea.Viewport>
           <LoadingOverlay
-            loading={loading && !isEmpty}
+            loading={loading && !quiet && !isEmpty}
             tip={labels.loading}
           />
           <ScrollArea.Scrollbar orientation="vertical">

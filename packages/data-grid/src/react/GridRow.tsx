@@ -296,6 +296,7 @@ const GridCell = memo(function GridCell({
       aria-rowspan={spanRows > 1 ? spanRows : undefined}
       data-col-index={columnIndex}
       data-tone={spec.tone}
+      data-align={def.align}
       data-group-start={groupStart || undefined}
       data-merged={merged || undefined}
       data-editing={editing || undefined}
@@ -405,6 +406,82 @@ export function PinnedBand({
           rowTop={top}
           rowHeight={height}
         />
+      ))}
+    </div>
+  );
+}
+
+const PLACEHOLDER_SPREAD = [0.62, 0.45, 0.78, 0.53, 0.7, 0.4, 0.58, 0.85];
+
+const placeholderWidth = (row: number, column: number, line: number) =>
+  `${Math.round(PLACEHOLDER_SPREAD[(row * 3 + column + line * 5) % PLACEHOLDER_SPREAD.length] * 100)}%`;
+
+const rowsSize = (rows: number, height: number | undefined) =>
+  height == null ? `calc(${rows} * var(--data-grid-row-h))` : `${rows * height}px`;
+
+/** Rows of bars in the columns' shape while the grid loads with no rows; hidden from screen readers. */
+export function PlaceholderRows({
+  core,
+  classes,
+  renderedColumns,
+  gutter,
+  count,
+  rowHeight,
+  lines,
+}: Pick<RowShared, "core" | "classes" | "renderedColumns" | "gutter"> & {
+  count: number;
+  rowHeight: number | undefined;
+  lines: number;
+}) {
+  const { leaves } = core.columns;
+  return (
+    <div
+      className={classes.placeholderRows}
+      aria-hidden="true"
+      style={{ height: rowsSize(count, rowHeight) }}
+    >
+      {[...Array(count).keys()].map((row) => (
+        <div
+          key={row}
+          className={classes.row}
+          style={{ top: rowsSize(row, rowHeight), height: rowsSize(1, rowHeight) }}
+        >
+          {REGIONS.map((region) => (
+            <div
+              key={region}
+              {...regionProps(classes, region)}
+            >
+              {region === "left" && gutter && <div className={classes.gutter} />}
+              {renderedColumns
+                .filter((index) => leaves[index]?.region === region)
+                .map((index) => {
+                  const leaf = leaves[index];
+                  return (
+                    <div
+                      key={leaf.id}
+                      className={classes.cell}
+                      data-placeholder=""
+                      data-align={leaf.def.align}
+                      data-group-start={leaf.groupStart || undefined}
+                      style={columnGeometry(index)}
+                    >
+                      {[...Array(lines).keys()].map((line) => (
+                        <span
+                          key={line}
+                          className={classes.placeholder}
+                          style={
+                            {
+                              "--data-grid-placeholder-w": placeholderWidth(row, index, line),
+                            } as CSSProperties
+                          }
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
+            </div>
+          ))}
+        </div>
       ))}
     </div>
   );

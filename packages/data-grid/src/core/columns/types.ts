@@ -113,6 +113,11 @@ export interface ColumnDef<TRow, TNode = unknown> {
   resizable?: boolean;
   /** Its cells are row headers for screen readers, and tree rows indent and toggle here. */
   rowHeader?: boolean;
+  /**
+   * Where its cells' text and loading placeholders sit; a custom `render` lays out its own content.
+   * `"end"` also draws its placeholders short, as for numbers. Defaults to `"start"`.
+   */
+  align?: "start" | "center" | "end";
   /** Whether clicking the header selects the column or group. Defaults to `true`. */
   selectable?: boolean;
   /** Clicking its cells selects their row, as the row-number gutter does, instead of starting a cell range. */

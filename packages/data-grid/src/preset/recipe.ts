@@ -29,6 +29,14 @@ const HEADER_FG = "var(--data-grid-header-fg, {colors.fg.muted})";
 const INDENT = "var(--data-grid-indent, {spacing.5})";
 const CANVAS_W = "var(--data-grid-canvas-w)";
 
+const quietFade: SystemStyleObject = {
+  transition: "opacity {durations.fast} {easings.out}",
+  "[data-loading=quiet] &": {
+    opacity: "0.4",
+    transition: "opacity {durations.normal} {easings.out} {durations.slower}",
+  },
+};
+
 const cellBox: SystemStyleObject = {
   position: "absolute",
   top: "0",
@@ -95,6 +103,8 @@ export const dataGrid: SlotRecipeConfig = defineSlotRecipe({
     "fullWidth",
     "probe",
     "empty",
+    "placeholderRows",
+    "placeholder",
     "guard",
     "statusBar",
     "editor",
@@ -187,12 +197,13 @@ export const dataGrid: SlotRecipeConfig = defineSlotRecipe({
       position: "relative",
       width: CANVAS_W,
       overflow: "clip",
+      ...quietFade,
     },
     band: {
       position: "absolute",
       left: "0",
       width: CANVAS_W,
-      "&[data-pinned]": { position: "sticky", zIndex: "3" },
+      "&[data-pinned]": { position: "sticky", zIndex: "3", ...quietFade },
       "&[data-pinned=top]": { boxShadow: `0 1px 0 0 ${GROUP_LINE}` },
       "&[data-pinned=bottom]": { bottom: "0", boxShadow: `0 -1px 0 0 ${GROUP_LINE}` },
       "&[data-sticky]": { position: "sticky", zIndex: "2", height: "0" },
@@ -239,6 +250,14 @@ export const dataGrid: SlotRecipeConfig = defineSlotRecipe({
       ...focusInset,
       ...toneStyles,
       "&[data-merged]": { overflow: "clip" },
+      "&[data-placeholder]": {
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "flex-start",
+        gap: "2",
+        "&[data-align=center]": { alignItems: "center" },
+        "&[data-align=end]": { alignItems: "flex-end" },
+      },
       "&[data-selected]": { "--data-grid-cell-layer": SELECTED_LAYER },
       "[aria-selected=true] &[role=rowheader]": {
         boxShadow: `inset ${SELECTED_BAR} 0 0 0 ${SELECTION}`,
@@ -254,6 +273,8 @@ export const dataGrid: SlotRecipeConfig = defineSlotRecipe({
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
+      "[data-align=center] > &": { textAlign: "center" },
+      "[data-align=end] > &": { textAlign: "end" },
     },
     mergedLabel: {
       position: "sticky",
@@ -518,6 +539,23 @@ export const dataGrid: SlotRecipeConfig = defineSlotRecipe({
       gap: "2",
       p: "6",
       color: "fg.muted",
+      "&[data-quiet]": { srOnly: true },
+    },
+    placeholderRows: {
+      position: "relative",
+      width: CANVAS_W,
+      overflow: "clip",
+      maskImage: "linear-gradient(to bottom, {colors.black} 40%, transparent)",
+    },
+    placeholder: {
+      display: "block",
+      flexShrink: "0",
+      width: "var(--data-grid-placeholder-w)",
+      maxWidth: "12rem",
+      height: "2",
+      borderRadius: "xs",
+      bg: "bg.muted",
+      "[data-align=end] > &": { width: "calc(var(--data-grid-placeholder-w) * 0.5)" },
     },
     guard: {
       position: "absolute",

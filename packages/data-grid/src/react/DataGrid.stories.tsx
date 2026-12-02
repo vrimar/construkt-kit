@@ -300,6 +300,49 @@ export const Crosstab = meta.story({
   ),
 });
 
+const numberPoint = (index: number): ColumnDef<Respondent> => ({ ...point(index), align: "end" });
+
+const alignedColumns: ColumnDef<Respondent>[] = [
+  crosstabColumns[0],
+  { ...crosstabColumns[1], align: "end" },
+  { id: "gender", header: "Gender", children: [numberPoint(0), numberPoint(1)] },
+  { id: "age", header: "Age", children: [numberPoint(2), numberPoint(3), numberPoint(4)] },
+  { id: "region", header: "Region", children: [5, 6, 7, 8].map(numberPoint) },
+];
+
+export const QuietLoading = meta.story({
+  render: () => (
+    <DataGrid
+      rows={[]}
+      getRowId={(row: Respondent) => row.id}
+      columnDefs={alignedColumns}
+      headerHeight={[32, 56]}
+      loading
+      loadingStyle="quiet"
+      placeholderRows={{ lines: 2, height: 52 }}
+      aria-label="Crosstab"
+      height="420px"
+    />
+  ),
+});
+
+export const QuietReloading = meta.story({
+  // Rows dim only while the grid is aria-busy, so the contrast drop lasts as long as the load.
+  parameters: { a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
+  render: () => (
+    <DataGrid
+      rows={crosstabRows}
+      getRowId={(row) => row.id}
+      columnDefs={alignedColumns}
+      headerHeight={[32, 56]}
+      loading
+      loadingStyle="quiet"
+      aria-label="Crosstab"
+      height="420px"
+    />
+  ),
+});
+
 const flexColumns: ColumnDef<Invoice>[] = [
   { id: "id", header: "#", field: "id", width: 80 },
   { id: "customer", header: "Customer", field: "customer", flex: 2, minWidth: 160 },
