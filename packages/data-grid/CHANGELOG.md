@@ -1,5 +1,11 @@
 # @construkt-kit/data-grid
 
+## 0.4.1 — 2026-12-02
+
+### Fixes
+
+- Load quietly with loadingStyle "quiet": placeholder rows in the columns' shape, and a late dim over rows on screen (`6c952d2f`)
+
 ## 0.4.0 — 2026-12-01
 
 ### Features
