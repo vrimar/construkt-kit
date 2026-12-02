@@ -2,6 +2,7 @@ import {
   draggable,
   dropTargetForElements,
 } from "@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter";
+import { preventUnhandled } from "@atlaskit/pragmatic-drag-and-drop/utils/prevent-unhandled";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { useLatestRef } from "../../hooks/useLatestRef";
@@ -111,8 +112,14 @@ export function useDragSource<T>({
         ? () => latest.current.getExternalData?.() ?? {}
         : undefined,
       onGenerateDragPreview: customPreview ? onGenerateDragPreview : undefined,
-      onDragStart: () => setIsDragging(true),
-      onDrop: () => setIsDragging(false),
+      onDragStart: () => {
+        setIsDragging(true);
+        preventUnhandled.start();
+      },
+      onDrop: () => {
+        preventUnhandled.stop();
+        setIsDragging(false);
+      },
     });
     return () => {
       cleanup();
@@ -123,7 +130,10 @@ export function useDragSource<T>({
   return { ref: setElement, element, isDragging: isDragging && !disabled, preview };
 }
 
-/** Makes an element a drag source carrying `type` data to {@link useDropTarget}s of the same type. */
+/**
+ * Makes an element a drag source carrying `type` data to {@link useDropTarget}s of the same type.
+ * Let go over no target, the drag ends at once, without the browser's fly-back to the source.
+ */
 export function useDraggable<T>(options: UseDraggableOptions<T>): UseDraggableReturn {
   const { ref, isDragging, preview } = useDragSource(options);
   return { ref, isDragging, preview };
