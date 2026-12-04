@@ -394,6 +394,12 @@ importers:
       '@construkt-kit/utils':
         specifier: workspace:^
         version: link:../utils
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
+      '@internationalized/number':
+        specifier: ^3.6.9
+        version: 3.6.9
     devDependencies:
       '@construkt-kit/config':
         specifier: workspace:*

@@ -10,7 +10,7 @@ import type { CellAddress, GridTarget } from "../selection/types";
 import type { CellSpan } from "../spans/spanIndex";
 import type { Channels } from "../store/channels";
 import { pasteTarget } from "./paste";
-import { readCellText } from "./values";
+import { DEFAULT_LOCALE, readCellText } from "./values";
 
 export const EDITING_CHANNEL = "editing";
 
@@ -66,11 +66,17 @@ export interface EditingOptions<TRow> {
   onCellsChange?: (changes: readonly CellChange<TRow>[], details: CellsChangeDetails) => void;
   /** Called when a header rename commits with a different name. */
   onHeaderRename?: (rename: HeaderRename) => void;
+  /**
+   * BCP 47 tag the number and date editors write and read in, and pasted numbers are read in.
+   * Defaults to `"en-US"`; the grid doesn't follow ui's `LocaleProvider`.
+   */
+  locale?: string;
 }
 
 export const EDITING_OPTION_KEYS = {
   onCellsChange: true,
   onHeaderRename: true,
+  locale: true,
 } as const satisfies Record<keyof EditingOptions<unknown>, true>;
 
 export interface EditingHost<TRow, TNode> {
@@ -104,6 +110,10 @@ export class GridEditing<TRow, TNode> {
 
   get state(): EditState | null {
     return this.current;
+  }
+
+  get locale(): string {
+    return this.options().locale ?? DEFAULT_LOCALE;
   }
 
   canEditCell({ row, column }: CellPosition): boolean {
@@ -159,18 +169,25 @@ export class GridEditing<TRow, TNode> {
     const position = this.host.positionOf(target);
     if (!position) return;
     const { spec, ctx } = this.host.resolveCell(position.row, position.column);
-    const reading = readCellText(spec, text, ctx);
-    if (!reading.ok) return;
+    const reading = readCellText(spec, text, ctx, this.locale);
+    if (reading.ok) this.report(target, reading.value);
+  }
+
+  /** Commits a typed editor's value, such as a number or an option's value; the same value reports nothing. */
+  commitValue(value: unknown): void {
+    const target = this.current?.target;
+    if (target?.kind !== "cell") return;
+    this.close();
+    this.report(target, value);
+  }
+
+  private report({ rowId, columnId }: CellAddress, value: unknown) {
+    const position = this.host.positionOf({ rowId, columnId });
+    if (!position) return;
+    const { ctx } = this.host.resolveCell(position.row, position.column);
+    if (Object.is(value, ctx.value)) return;
     this.options().onCellsChange?.(
-      [
-        {
-          rowId: target.rowId,
-          columnId: target.columnId,
-          row: ctx.row,
-          value: reading.value,
-          previousValue: ctx.value,
-        },
-      ],
+      [{ rowId, columnId, row: ctx.row, value, previousValue: ctx.value }],
       EDIT,
     );
   }
@@ -182,7 +199,7 @@ export class GridEditing<TRow, TNode> {
   paste(cells: CellBlock): PasteOutcome | "refused" | null {
     const onCellsChange = this.options().onCellsChange;
     const active = this.host.activePosition();
-    if (!onCellsChange || !active || cells.length === 0) return null;
+    if (!onCellsChange || !active || this.current || cells.length === 0) return null;
     const ranges = this.host.rangeRects();
     if (ranges.length > 1) return "refused";
     const { rect, textAt } = pasteTarget(cells, ranges, active);
@@ -210,7 +227,7 @@ export class GridEditing<TRow, TNode> {
           rejected.push({ ...address, text, reason: "readOnly" });
           continue;
         }
-        const reading = readCellText(spec, text, ctx);
+        const reading = readCellText(spec, text, ctx, this.locale);
         if (!reading.ok) {
           rejected.push({ ...address, text, reason: "invalid" });
           continue;

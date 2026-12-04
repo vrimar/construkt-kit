@@ -40,7 +40,9 @@ export type MenuEntry = CoreMenuEntry<ReactNode>;
 export type {
   CellColors,
   CellContext,
+  CellEditor,
   CellMenuContext,
+  CellOption,
   CellRenderContext,
   CellTone,
   ColumnPinning,
@@ -234,6 +236,8 @@ export interface DataGridLabels {
   dragging: (count: number) => string;
   /** Names the header rename field for screen readers. */
   renameHeader: string;
+  /** Shown in a `select` editor's list when no option matches the typed text. */
+  noOptions: string;
   /** Announced after a selection key, such as Shift+Arrow or Space, with what is now selected; 0 when it was cleared. */
   selected: (count: number, kind: EntityKind | "cells") => string;
   /** Reads a column's width on its keyboard resize edge. */

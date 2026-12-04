@@ -5,6 +5,8 @@ const external = [
   "react-dom",
   "@construkt-kit/ui",
   "@construkt-kit/utils",
+  "@internationalized/date",
+  "@internationalized/number",
   "@pandacss/dev",
   "@playwright/test",
 ];

@@ -11,7 +11,7 @@ import {
   type TextProps,
   heatColors,
 } from "@construkt-kit/ui";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { type FixtureRow, createFixture, moveIds } from "../../test/fixture";
 import { DataGrid } from "./DataGrid";
@@ -1103,32 +1103,79 @@ interface Translation {
   id: string;
   source: string;
   translation: string;
+  status: "draft" | "review" | "done";
+  limit: number | null;
+  due: string | null;
 }
 
-const TRANSLATIONS: Translation[] = [
-  ["Q1", "How old are you?", "Quel âge avez-vous ?"],
-  ["Q1_1", "Under 18", "Moins de 18 ans"],
-  ["Q1_2", "18 to 34", "18 à 34 ans"],
-  ["Q1_3", "35 to 54", ""],
-  ["Q1_4", "55 or older", ""],
-  ["Q2", "Which region do you live in?", "Dans quelle région habitez-vous ?"],
-  ["Q2_1", "North", "Nord"],
-  ["Q2_2", "South", ""],
-  ["Q2_3", "East", ""],
-  ["Q2_4", "West", ""],
-  ["Q3", "How satisfied are you with the service?", ""],
-  ["Q3_1", "Very satisfied", ""],
-].map(([id, source, translation]) => ({ id, source, translation }));
+const TRANSLATIONS: Translation[] = (
+  [
+    ["Q1", "How old are you?", "Quel âge avez-vous ?", "done", 60, "2026-03-02"],
+    ["Q1_1", "Under 18", "Moins de 18 ans", "done", 30, "2026-03-02"],
+    ["Q1_2", "18 to 34", "18 à 34 ans", "review", 30, "2026-03-16"],
+    ["Q1_3", "35 to 54", "", "draft", 30, "2026-03-16"],
+    ["Q1_4", "55 or older", "", "draft", 30, null],
+    ["Q2", "Which region do you live in?", "Dans quelle région habitez-vous ?", "review", 60, null],
+    ["Q2_1", "North", "Nord", "review", 20, "2026-03-20"],
+    ["Q2_2", "South", "", "draft", 20, "2026-03-20"],
+    ["Q2_3", "East", "", "draft", 20, null],
+    ["Q2_4", "West", "", "draft", 20, null],
+    ["Q3", "How satisfied are you with the service?", "", "draft", null, null],
+    ["Q3_1", "Very satisfied", "", "draft", null, null],
+  ] as const
+).map(([id, source, translation, status, limit, due]) => ({
+  id,
+  source,
+  translation,
+  status,
+  limit,
+  due,
+}));
+
+const STATUS_OPTIONS = [
+  { value: "draft", label: "Draft" },
+  { value: "review", label: "In review" },
+  { value: "done", label: "Done" },
+];
+
+const dueDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 const translationColumns: ColumnDef<Translation>[] = [
   { id: "id", header: "Key", field: "id", width: 80, pinned: "left", rowHeader: true },
-  { id: "source", header: "English", field: "source", width: 300 },
+  { id: "source", header: "English", field: "source", width: 260 },
   {
     id: "translation",
     header: "French",
     field: "translation",
-    width: 300,
+    width: 260,
     cell: { editable: true },
+  },
+  {
+    id: "status",
+    header: "Status",
+    field: "status",
+    width: 120,
+    cell: { editable: true, editor: { kind: "select", options: STATUS_OPTIONS } },
+  },
+  {
+    id: "limit",
+    header: "Max length",
+    field: "limit",
+    width: 110,
+    align: "end",
+    cell: { editable: true, editor: { kind: "number", min: 1, max: 500 } },
+  },
+  {
+    id: "due",
+    header: "Due",
+    field: "due",
+    width: 130,
+    cell: {
+      editable: true,
+      editor: { kind: "date", min: "2026-01-01" },
+      format: (value) =>
+        typeof value === "string" ? dueDate.format(new Date(`${value}T00:00:00Z`)) : "",
+    },
   },
 ];
 
@@ -1148,14 +1195,19 @@ const pasteSummary = (changes: readonly unknown[], details: CellsChangeDetails) 
     ? `Pasted ${changes.length}; ${details.rejected.length} refused, ${details.outside} past the edge`
     : `Edited ${changes.length}`;
 
-function TranslationsDemo() {
+function TranslationsDemo({ editing }: { editing?: string }) {
   const [rows, setRows] = useState(TRANSLATIONS);
   const [summary, setSummary] = useState("Copy rows from a spreadsheet and paste them here");
+  const apiRef = useRef<DataGridApi>(null);
+  useLayoutEffect(() => {
+    if (editing) apiRef.current?.editCell({ rowId: "Q1_2", columnId: editing });
+  }, [editing]);
   return (
     <DataGrid
       rows={rows}
       getRowId={(row) => row.id}
       columnDefs={translationColumns}
+      apiRef={apiRef}
       onCellsChange={(changes, details) => {
         setRows((current) => applyChanges(current, changes));
         setSummary(pasteSummary(changes, details));
@@ -1169,4 +1221,14 @@ function TranslationsDemo() {
 
 export const Translations = meta.story({
   render: () => <TranslationsDemo />,
+});
+
+export const SelectEditorOpen = meta.story({
+  tags: ["open-state"],
+  render: () => <TranslationsDemo editing="status" />,
+});
+
+export const DateEditorOpen = meta.story({
+  tags: ["open-state"],
+  render: () => <TranslationsDemo editing="due" />,
 });

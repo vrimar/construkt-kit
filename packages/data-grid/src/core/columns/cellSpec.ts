@@ -17,6 +17,13 @@ export function formatCellValue<TRow, TNode>(
 ): string {
   if (spec.format) return spec.format(ctx.value, ctx);
   const { value } = ctx;
+  if (spec.editor?.kind === "select") {
+    return spec.editor.options.find((option) => option.value === value)?.label ?? textOf(value);
+  }
+  return textOf(value);
+}
+
+function textOf(value: unknown): string {
   switch (typeof value) {
     case "string":
       return value;

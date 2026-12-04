@@ -1,0 +1,194 @@
+- grid "Translations":
+  - rowgroup:
+    - row "Key English French Status Max length Due":
+      - columnheader "Key"
+      - columnheader "English"
+      - columnheader "French"
+      - columnheader "Status"
+      - columnheader "Max length"
+      - columnheader "Due"
+  - rowgroup:
+    - row /Q1 How old are you\? Quel âge avez-vous \? Done \d+ Mar 2, \d+/:
+      - rowheader "Q1"
+      - gridcell "How old are you?"
+      - gridcell "Quel âge avez-vous ?"
+      - gridcell "Done"
+      - gridcell /\d+/
+      - gridcell /Mar 2, \d+/
+    - row /Q1_1 Under \d+ Moins de \d+ ans Done \d+ Mar 2, \d+/:
+      - rowheader "Q1_1"
+      - gridcell /Under \d+/
+      - gridcell /Moins de \d+ ans/
+      - gridcell "Done"
+      - gridcell /\d+/
+      - gridcell /Mar 2, \d+/
+    - row /Q1_2 \d+ to \d+ \d+ à \d+ ans In review \d+ Due Mar \d+, \d+ calendar/:
+      - rowheader "Q1_2"
+      - gridcell /\d+ to \d+/
+      - gridcell /\d+ à \d+ ans/
+      - gridcell "In review"
+      - gridcell /\d+/
+      - gridcell /Due Mar \d+, \d+ calendar/:
+        - button /Due Mar \d+, \d+/ [expanded]
+        - dialog "calendar":
+          - button "Switch to previous month"
+          - button /March \d+/
+          - button "Switch to next month"
+          - grid /March \d+/:
+            - rowgroup:
+              - row /Choose Monday, February \d+, \d+ Choose Tuesday, February \d+, \d+ Choose Wednesday, February \d+, \d+ Choose Thursday, February \d+, \d+ Choose Friday, February \d+, \d+ Choose Saturday, February \d+, \d+ Choose Sunday, March 1, \d+/:
+                - gridcell /Choose Monday, February \d+, \d+/ [disabled]:
+                  - button /Choose Monday, February \d+, \d+/ [disabled]
+                - gridcell /Choose Tuesday, February \d+, \d+/ [disabled]:
+                  - button /Choose Tuesday, February \d+, \d+/ [disabled]
+                - gridcell /Choose Wednesday, February \d+, \d+/ [disabled]:
+                  - button /Choose Wednesday, February \d+, \d+/ [disabled]
+                - gridcell /Choose Thursday, February \d+, \d+/ [disabled]:
+                  - button /Choose Thursday, February \d+, \d+/ [disabled]
+                - gridcell /Choose Friday, February \d+, \d+/ [disabled]:
+                  - button /Choose Friday, February \d+, \d+/ [disabled]
+                - gridcell /Choose Saturday, February \d+, \d+/ [disabled]:
+                  - button /Choose Saturday, February \d+, \d+/ [disabled]
+                - gridcell /Choose Sunday, March 1, \d+/:
+                  - button /Choose Sunday, March 1, \d+/
+              - row /Choose Monday, March 2, \d+ Choose Tuesday, March 3, \d+ Choose Wednesday, March 4, \d+ Choose Thursday, March 5, \d+ Choose Friday, March 6, \d+ Choose Saturday, March 7, \d+ Choose Sunday, March 8, \d+/:
+                - gridcell /Choose Monday, March 2, \d+/:
+                  - button /Choose Monday, March 2, \d+/
+                - gridcell /Choose Tuesday, March 3, \d+/:
+                  - button /Choose Tuesday, March 3, \d+/
+                - gridcell /Choose Wednesday, March 4, \d+/:
+                  - button /Choose Wednesday, March 4, \d+/
+                - gridcell /Choose Thursday, March 5, \d+/:
+                  - button /Choose Thursday, March 5, \d+/
+                - gridcell /Choose Friday, March 6, \d+/:
+                  - button /Choose Friday, March 6, \d+/
+                - gridcell /Choose Saturday, March 7, \d+/:
+                  - button /Choose Saturday, March 7, \d+/
+                - gridcell /Choose Sunday, March 8, \d+/:
+                  - button /Choose Sunday, March 8, \d+/
+              - row /Choose Monday, March 9, \d+ Choose Tuesday, March \d+, \d+ Choose Wednesday, March \d+, \d+ Choose Thursday, March \d+, \d+ Choose Friday, March \d+, \d+ Choose Saturday, March \d+, \d+ Choose Sunday, March \d+, \d+/:
+                - gridcell /Choose Monday, March 9, \d+/:
+                  - button /Choose Monday, March 9, \d+/
+                - gridcell /Choose Tuesday, March \d+, \d+/:
+                  - button /Choose Tuesday, March \d+, \d+/
+                - gridcell /Choose Wednesday, March \d+, \d+/:
+                  - button /Choose Wednesday, March \d+, \d+/: /− \d+/
+                - gridcell /Choose Thursday, March \d+, \d+/:
+                  - button /Choose Thursday, March \d+, \d+/
+                - gridcell /Choose Friday, March \d+, \d+/:
+                  - button /Choose Friday, March \d+, \d+/
+                - gridcell /Choose Saturday, March \d+, \d+/:
+                  - button /Choose Saturday, March \d+, \d+/
+                - gridcell /Choose Sunday, March \d+, \d+/:
+                  - button /Choose Sunday, March \d+, \d+/
+              - row /Selected date\. Monday, March \d+, \d+ Choose Tuesday, March \d+, \d+ Choose Wednesday, March \d+, \d+ Choose Thursday, March \d+, \d+ Choose Friday, March \d+, \d+ Choose Saturday, March \d+, \d+ Choose Sunday, March \d+, \d+/:
+                - gridcell /Selected date\. Monday, March \d+, \d+/ [selected]:
+                  - button /Selected date\. Monday, March \d+, \d+/
+                - gridcell /Choose Tuesday, March \d+, \d+/:
+                  - button /Choose Tuesday, March \d+, \d+/
+                - gridcell /Choose Wednesday, March \d+, \d+/:
+                  - button /Choose Wednesday, March \d+, \d+/
+                - gridcell /Choose Thursday, March \d+, \d+/:
+                  - button /Choose Thursday, March \d+, \d+/
+                - gridcell /Choose Friday, March \d+, \d+/:
+                  - button /Choose Friday, March \d+, \d+/
+                - gridcell /Choose Saturday, March \d+, \d+/:
+                  - button /Choose Saturday, March \d+, \d+/
+                - gridcell /Choose Sunday, March \d+, \d+/:
+                  - button /Choose Sunday, March \d+, \d+/
+              - row /Choose Monday, March \d+, \d+ Choose Tuesday, March \d+, \d+ Choose Wednesday, March \d+, \d+ Choose Thursday, March \d+, \d+ Choose Friday, March \d+, \d+ Choose Saturday, March \d+, \d+ Choose Sunday, March \d+, \d+/:
+                - gridcell /Choose Monday, March \d+, \d+/:
+                  - button /Choose Monday, March \d+, \d+/
+                - gridcell /Choose Tuesday, March \d+, \d+/:
+                  - button /Choose Tuesday, March \d+, \d+/
+                - gridcell /Choose Wednesday, March \d+, \d+/:
+                  - button /Choose Wednesday, March \d+, \d+/
+                - gridcell /Choose Thursday, March \d+, \d+/:
+                  - button /Choose Thursday, March \d+, \d+/
+                - gridcell /Choose Friday, March \d+, \d+/:
+                  - button /Choose Friday, March \d+, \d+/
+                - gridcell /Choose Saturday, March \d+, \d+/:
+                  - button /Choose Saturday, March \d+, \d+/
+                - gridcell /Choose Sunday, March \d+, \d+/:
+                  - button /Choose Sunday, March \d+, \d+/
+              - row /Choose Monday, March \d+, \d+ Choose Tuesday, March \d+, \d+ Choose Wednesday, April 1, \d+ Choose Thursday, April 2, \d+ Choose Friday, April 3, \d+ Choose Saturday, April 4, \d+ Choose Sunday, April 5, \d+/:
+                - gridcell /Choose Monday, March \d+, \d+/:
+                  - button /Choose Monday, March \d+, \d+/
+                - gridcell /Choose Tuesday, March \d+, \d+/:
+                  - button /Choose Tuesday, March \d+, \d+/
+                - gridcell /Choose Wednesday, April 1, \d+/ [disabled]:
+                  - button /Choose Wednesday, April 1, \d+/ [disabled]
+                - gridcell /Choose Thursday, April 2, \d+/ [disabled]:
+                  - button /Choose Thursday, April 2, \d+/ [disabled]
+                - gridcell /Choose Friday, April 3, \d+/ [disabled]:
+                  - button /Choose Friday, April 3, \d+/ [disabled]
+                - gridcell /Choose Saturday, April 4, \d+/ [disabled]:
+                  - button /Choose Saturday, April 4, \d+/ [disabled]
+                - gridcell /Choose Sunday, April 5, \d+/ [disabled]:
+                  - button /Choose Sunday, April 5, \d+/ [disabled]
+        - alert
+    - row /Q1_3 \d+ to \d+ Draft \d+ Mar \d+, \d+/:
+      - rowheader "Q1_3"
+      - gridcell /\d+ to \d+/
+      - gridcell
+      - gridcell "Draft"
+      - gridcell /\d+/
+      - gridcell /Mar \d+, \d+/
+    - row /Q1_4 \d+ or older Draft \d+/:
+      - rowheader "Q1_4"
+      - gridcell /\d+ or older/
+      - gridcell
+      - gridcell "Draft"
+      - gridcell /\d+/
+      - gridcell
+    - row /Q2 Which region do you live in\? Dans quelle région habitez-vous \? In review \d+/:
+      - rowheader "Q2"
+      - gridcell "Which region do you live in?"
+      - gridcell "Dans quelle région habitez-vous ?"
+      - gridcell "In review"
+      - gridcell /\d+/
+      - gridcell
+    - row /Q2_1 North Nord In review \d+ Mar \d+, \d+/:
+      - rowheader "Q2_1"
+      - gridcell "North"
+      - gridcell "Nord"
+      - gridcell "In review"
+      - gridcell /\d+/
+      - gridcell /Mar \d+, \d+/
+    - row /Q2_2 South Draft \d+ Mar \d+, \d+/:
+      - rowheader "Q2_2"
+      - gridcell "South"
+      - gridcell
+      - gridcell "Draft"
+      - gridcell /\d+/
+      - gridcell /Mar \d+, \d+/
+    - row /Q2_3 East Draft \d+/:
+      - rowheader "Q2_3"
+      - gridcell "East"
+      - gridcell
+      - gridcell "Draft"
+      - gridcell /\d+/
+      - gridcell
+    - row /Q2_4 West Draft \d+/:
+      - rowheader "Q2_4"
+      - gridcell "West"
+      - gridcell
+      - gridcell "Draft"
+      - gridcell /\d+/
+      - gridcell
+    - row "Q3 How satisfied are you with the service? Draft":
+      - rowheader "Q3"
+      - gridcell "How satisfied are you with the service?"
+      - gridcell
+      - gridcell "Draft"
+      - gridcell
+      - gridcell
+    - row "Q3_1 Very satisfied Draft":
+      - rowheader "Q3_1"
+      - gridcell "Very satisfied"
+      - gridcell
+      - gridcell "Draft"
+      - gridcell
+      - gridcell
+- paragraph: Copy rows from a spreadsheet and paste them here
+- status

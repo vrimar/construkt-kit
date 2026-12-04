@@ -84,3 +84,60 @@ test("one value fills the selected range, and several ranges refuse the paste", 
   });
   expect(grid.editing.paste([["5"]])).toBe("refused");
 });
+
+test("a paste reads each editor's text: numbers in the grid's locale and range, options by label or value, ISO dates", () => {
+  interface Answer {
+    id: number;
+    share: number | null;
+    code: string | null;
+    asked: string | null;
+  }
+  const answers: Answer[] = [0, 1].map((id) => ({ id, share: null, code: null, asked: null }));
+  const onCellsChange = vi.fn();
+  const grid = new GridCore<Answer>({
+    rows: answers,
+    getRowId: (row) => row.id,
+    columnDefs: [
+      {
+        id: "share",
+        field: "share",
+        cell: { editable: true, editor: { kind: "number", max: 100 } },
+      },
+      {
+        id: "code",
+        field: "code",
+        cell: {
+          editable: true,
+          editor: {
+            kind: "select",
+            options: [
+              { value: "y", label: "Yes" },
+              { value: "n", label: "No" },
+            ],
+          },
+        },
+      },
+      { id: "asked", field: "asked", cell: { editable: true, editor: { kind: "date" } } },
+    ],
+    locale: "de-DE",
+    onCellsChange,
+  });
+  grid.setActiveCell({ row: 0, column: 0 });
+
+  grid.editing.paste([
+    ["12,5", "yes", "2026-03-01"],
+    ["150", "n", "2026-02-30"],
+  ]);
+
+  const [changes, details] = onCellsChange.mock.calls[0];
+  expect(changes.map((change: { value: unknown }) => change.value)).toEqual([
+    12.5,
+    "y",
+    "2026-03-01",
+    "n",
+  ]);
+  expect(details.rejected.map((cell: { columnId: string }) => cell.columnId)).toEqual([
+    "share",
+    "asked",
+  ]);
+});

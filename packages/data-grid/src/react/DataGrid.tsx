@@ -64,6 +64,7 @@ const DEFAULT_LABELS: DataGridLabels = {
   columnMoved: (position, count) => `Moved to column ${position} of ${count}`,
   dragging: (count) => `${count} items`,
   renameHeader: "Column name",
+  noOptions: "No matches",
   selected: (count, kind) =>
     count === 0
       ? "Selection cleared"
@@ -261,6 +262,7 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
     tree: core.isTree,
     expandLabel: labels.expandRow,
     collapseLabel: labels.collapseRow,
+    noOptionsLabel: labels.noOptions,
     renderFullWidthRow,
   };
   const guardIndex = core.activePosition() ? 0 : -1;

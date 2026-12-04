@@ -46,6 +46,36 @@ export interface CellColors {
   color?: string;
 }
 
+/** One choice of a `select` editor. */
+export interface CellOption {
+  value: string | number;
+  label: string;
+}
+
+/**
+ * The editor an `editable` cell opens. `"number"` edits a number, `"select"` one of its options'
+ * values and `"date"` an ISO `YYYY-MM-DD` string; an emptied number or empty pasted text is `null`.
+ */
+export type CellEditor =
+  | { kind: "text" }
+  | {
+      kind: "number";
+      min?: number;
+      max?: number;
+      /** Arrow keys step by it. Defaults to 1, or 0.01 with a `percent` format. */
+      step?: number;
+      /** How the editor writes and reads its number, such as `{ style: "percent" }`. */
+      formatOptions?: Intl.NumberFormatOptions;
+    }
+  | { kind: "select"; options: readonly CellOption[] }
+  | {
+      kind: "date";
+      /** ISO `YYYY-MM-DD`. */
+      min?: string;
+      /** ISO `YYYY-MM-DD`. */
+      max?: string;
+    };
+
 /**
  * How a cell looks and behaves. Set at grid (`defaultCell`), column (`column.cell`) and cell
  * (`getCell`) scope; each scope's defined keys override the previous one's.
@@ -60,9 +90,15 @@ export interface CellSpec<TRow, TNode = unknown> {
   tooltip?: TNode | ((ctx: CellRenderContext<TRow>) => TNode);
   /** Items for the cell's context menu; none, or an empty list, leaves the browser's menu. */
   menu?: (ctx: CellMenuContext<TRow>) => readonly MenuEntry<TNode>[] | undefined;
-  /** F2 or double-click edits the cell's text in place; Enter commits through `onCellsChange`. */
+  /** F2 or double-click edits the cell in place; Enter commits through `onCellsChange`. */
   editable?: boolean;
-  /** The value `onCellsChange` reports for the typed text. Defaults to the text. */
+  /** Which editor `editable` opens. Defaults to text; a `select` cell shows its option's label. */
+  editor?: CellEditor;
+  /**
+   * The value for text typed into the text editor or pasted into any editor. Defaults to the text,
+   * or the editor's own reading of it: a number in the grid's `locale`, an option by label or value,
+   * an ISO date.
+   */
   parse?: (text: string, ctx: CellContext<TRow>) => unknown;
 }
 

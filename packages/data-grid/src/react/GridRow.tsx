@@ -5,9 +5,9 @@ import type { ColumnDef } from "../core/columns/types";
 import { GRID_CHANNELS } from "../core/grid";
 import type { RowNode } from "../core/rows/rowNode";
 import type { RowSelectionState } from "../core/selection/controller";
+import { ActiveCellEditor } from "./CellEditors";
 import { RowDropMarker } from "./DropIndicators";
 import { REGIONS, columnGeometry, regionProps, spanGeometry } from "./geometry";
-import { InlineEditor } from "./InlineEditor";
 import type { DataGridClasses } from "./recipe";
 import type { FullWidthRowContext } from "./types";
 import { type AnyGridCore, useChannels } from "./useGridCore";
@@ -25,6 +25,7 @@ export interface RowShared {
   tree: boolean;
   expandLabel: string;
   collapseLabel: string;
+  noOptionsLabel: string;
   renderFullWidthRow?: (ctx: FullWidthRowContext<any>) => ReactNode;
 }
 
@@ -65,6 +66,7 @@ const GridRow = memo(function GridRow({
   tree,
   expandLabel,
   collapseLabel,
+  noOptionsLabel,
   renderFullWidthRow,
   selectable,
   selected,
@@ -189,6 +191,7 @@ const GridRow = memo(function GridRow({
                   inRange={body && core.selection.inCommittedRange(rowIndex, columnIndex)}
                   expandLabel={expandLabel}
                   collapseLabel={collapseLabel}
+                  noOptionsLabel={noOptionsLabel}
                 />
               );
             })}
@@ -223,6 +226,7 @@ interface GridCellProps {
   inRange: boolean;
   expandLabel: string;
   collapseLabel: string;
+  noOptionsLabel: string;
 }
 
 const GridCell = memo(function GridCell({
@@ -248,6 +252,7 @@ const GridCell = memo(function GridCell({
   inRange,
   expandLabel,
   collapseLabel,
+  noOptionsLabel,
 }: GridCellProps) {
   const { spec, ctx } = core.resolveNodeCell(node, rowIndex, columnIndex);
   const geometry =
@@ -275,10 +280,13 @@ const GridCell = memo(function GridCell({
         />
       )}
       {editing ? (
-        <InlineEditor
+        <ActiveCellEditor
           core={core}
-          className={classes.editor}
+          classes={classes}
+          spec={spec}
+          ctx={ctx}
           label={headerText(def)}
+          noOptionsLabel={noOptionsLabel}
         />
       ) : spec.render ? (
         spec.render(ctx)

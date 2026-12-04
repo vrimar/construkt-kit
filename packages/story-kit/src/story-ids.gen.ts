@@ -2669,6 +2669,12 @@ export const stories = {
     title: "Data/DataGrid",
     tags: [],
   },
+  "data-datagrid--date-editor-open": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "DateEditorOpen",
+    title: "Data/DataGrid",
+    tags: ["open-state"],
+  },
   "data-datagrid--density": {
     file: "packages/data-grid/src/react/DataGrid.stories.tsx",
     exportName: "Density",
@@ -2728,6 +2734,12 @@ export const stories = {
     exportName: "ReorderTree",
     title: "Data/DataGrid",
     tags: [],
+  },
+  "data-datagrid--select-editor-open": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "SelectEditorOpen",
+    title: "Data/DataGrid",
+    tags: ["open-state"],
   },
   "data-datagrid--selection": {
     file: "packages/data-grid/src/react/DataGrid.stories.tsx",

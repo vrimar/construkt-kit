@@ -80,6 +80,7 @@ mounted row, and a new `getRowHeight` re-reads every row's height. Define them o
 | `onCellClick`, `onHeaderClick`                      | `(ctx, event)`; a click that ends a range drag, or lands on a button or other control inside, doesn't count                                                                 |
 | `keymap`, `commands`                                | App bindings and commands; see Keyboard                                                                                                                                     |
 | `keyboardSelection`                                 | `false` swallows the keys that select or extend (Shift+Arrows, Mod+A, Shift/Mod+Space, Space); Escape still clears. Default `true`                                          |
+| `locale`                                            | BCP 47 tag the number and date editors, and pasted numbers, use. Default `"en-US"`                                                                                          |
 | `apiRef`                                            | See below                                                                                                                                                                   |
 
 ### Columns
@@ -207,6 +208,15 @@ on double-click, calling `onHeaderRename({ columnId, name })`; a custom `header`
 Text that comes back unchanged reports nothing; empty text is reported, for the app to refuse.
 Style props, `className` and `style` go to the root element. Row height follows the size and the app's
 `data-density`; coarse pointers get 44px rows.
+
+`editor` picks a typed editor in place of text, built on ui's `NumberInput`, `Combobox` and `DatePicker`:
+`{ kind: "number", min, max, step, formatOptions }`, `{ kind: "select", options: [{ value, label }] }` or
+`{ kind: "date", min, max }`. They report a number, an option's `value` or an ISO `YYYY-MM-DD` string, or `null` for an
+emptied number or empty pasted text; a `select` cell shows its option's label. Their keys match the text editor's: Enter commits, taking the
+highlighted option or the focused day; Escape cancels; Tab commits and moves on. The number editor's arrows step its
+value and it commits when focus leaves; the select editor filters as you type; a select or date editor left without a
+pick keeps the value. Numbers and dates read and write in the grid's `locale`, `"en-US"` by default, which ui's
+`LocaleProvider` doesn't reach.
 
 Mod+V pastes tab-separated text or an HTML table, such as a spreadsheet's, from the active cell. Over one selected
 range it repeats the block when the range holds a whole number of blocks, so one value fills the range; several
