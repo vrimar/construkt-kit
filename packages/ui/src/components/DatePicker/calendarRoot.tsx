@@ -42,8 +42,9 @@ export function useCalendarRoot(
   props: CalendarProps<CalendarMode> & { closeOnSelect?: boolean | undefined },
   popup: Popup,
 ): Calendar {
+  const granularity = "granularity" in props ? (props.granularity ?? "day") : "day";
   const {
-    closeOnSelect = true,
+    closeOnSelect = granularity === "day",
     selectionMode = "single",
     numOfMonths = selectionMode === "range" ? 2 : 1,
     startOfWeek = 1,
@@ -73,6 +74,7 @@ export function useCalendarRoot(
     readOnly: field.readOnly,
     defaultView,
     maxSelectedDates: "maxSelectedDates" in props ? props.maxSelectedDates : undefined,
+    granularity,
     open: popup.open,
     closeOnSelect,
     requestClose: (event) => popup.requestOpenChange(false, "item-press", event),

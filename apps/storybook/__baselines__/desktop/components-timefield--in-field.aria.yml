@@ -1,0 +1,9 @@
+- text: Send reminders at
+- group "Send reminders at":
+  - spinbutton "hour": /\d+/
+  - spinbutton "minute": /\d+/
+  - spinbutton "AM/PM"
+- text: In the project's time zone. Fieldwork closes at
+- group "Fieldwork closes at":
+  - spinbutton "hour": ––
+  - spinbutton "minute": ––

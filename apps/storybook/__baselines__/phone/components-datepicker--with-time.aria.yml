@@ -1,0 +1,3 @@
+- text: Fieldwork starts
+- button /Fieldwork starts \d+-\d+-\d+ \d+:\d+/
+- alert

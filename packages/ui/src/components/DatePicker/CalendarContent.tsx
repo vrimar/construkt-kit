@@ -1,9 +1,12 @@
+import { useId } from "react";
+
 import { Box, Divider, HStack, Stack } from "#styled-system/jsx";
 
 import { useIsMobile } from "../../hooks";
 import { Button } from "../Buttons";
 import { type ButtonGroupContextProps, ButtonPropsProvider } from "../Buttons/buttonPropsContext";
 import { usePickerPopupContext } from "../popup";
+import { TimeField } from "../TimeField";
 import { DatePickerDayView } from "./DayView";
 import { DatePickerGridView, DatePickerViewControl } from "./GridView";
 import * as Parts from "./parts";
@@ -19,6 +22,9 @@ const calendarButtonProps: ButtonGroupContextProps = {
 /** The calendar body every root renders: the grids, the presets and the clear button. */
 export const CalendarContent = ({ props }: { props: CalendarProps<CalendarMode> }) => {
   const { clearable, clearLabel = "Clear" } = props;
+  const timeLabelId = useId();
+  const timeLabel = ("timeLabel" in props && props.timeLabel) || "Time";
+  const hourCycle = "hourCycle" in props ? props.hourCycle : undefined;
   const presets = "presets" in props ? props.presets : undefined;
   const showPresets = "showPresets" in props ? (props.showPresets ?? true) : true;
   const popup = usePickerPopupContext();
@@ -112,6 +118,24 @@ export const CalendarContent = ({ props }: { props: CalendarProps<CalendarMode> 
 
             {view === "month" && <DatePickerGridView view="month" />}
             {view === "year" && <DatePickerGridView view="year" />}
+
+            {calendar.timed && (
+              <HStack
+                justifyContent="space-between"
+                gap="3"
+              >
+                <Parts.TimeLabel id={timeLabelId}>{timeLabel}</Parts.TimeLabel>
+                <TimeField
+                  aria-labelledby={timeLabelId}
+                  size="sm"
+                  value={calendar.time}
+                  hourCycle={hourCycle}
+                  disabled={disabled}
+                  readOnly={readOnly}
+                  onValueChange={(time) => calendar.setTime(time)}
+                />
+              </HStack>
+            )}
 
             {!hasPresets && clearButton}
           </Stack>

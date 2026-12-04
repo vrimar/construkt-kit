@@ -28,3 +28,4 @@ export const TableCell = withContext(renderable.td, "tableCell");
 export const TableCellTrigger = withContext(renderable.button, "tableCellTrigger");
 export const PresetTrigger = withContext(renderable.button, "presetTrigger");
 export const ClearTrigger = withContext(renderable.button, "clearTrigger");
+export const TimeLabel = withContext(renderable.span, "timeLabel");

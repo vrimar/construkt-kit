@@ -1,6 +1,7 @@
 import { sameItems } from "@construkt-kit/utils";
 import {
   type DateDuration,
+  Time,
   endOfMonth,
   endOfYear,
   isEqualMonth,
@@ -11,6 +12,7 @@ import {
   startOfMonth,
   startOfYear,
   toCalendarDate,
+  toCalendarDateTime,
   today,
 } from "@internationalized/date";
 import {
@@ -85,6 +87,8 @@ export interface CalendarOptions {
   readOnly: boolean;
   defaultView: DateView;
   maxSelectedDates: number | undefined;
+  /** `minute` gives a single date a time of day, set through `setTime`. */
+  granularity: "day" | "minute";
   open: boolean;
   closeOnSelect: boolean;
   /** Closes the popup after a pick. */
@@ -175,6 +179,7 @@ export function useCalendar(options: CalendarOptions) {
     readOnly,
     defaultView,
     maxSelectedDates,
+    granularity,
     open,
     closeOnSelect,
     requestClose,
@@ -200,6 +205,8 @@ export function useCalendar(options: CalendarOptions) {
     open && range && value.length === 1 ? 1 : 0,
   );
   const [hovered, setHovered] = useState<DateValue | null>(null);
+  const [pendingTime, setPendingTime] = useState<Time | null>(null);
+  const timed = granularity === "minute" && selectionMode === "single";
   const [wasOpen, setWasOpen] = useState(open);
   const [focusRequest, setFocusRequest] = useState(0);
   const handledFocusRequestRef = useRef(focusRequest);
@@ -344,8 +351,22 @@ export function useCalendar(options: CalendarOptions) {
       if (canSelect(date)) toggle(date, event);
       return;
     }
-    if (!commit(setAt(0, date), "item-press", event)) return;
+    const next = setAt(0, date);
+    if (timed && next[0] && !("hour" in next[0])) {
+      next[0] = toCalendarDateTime(next[0], pendingTime ?? new Time());
+    }
+    if (!commit(next, "item-press", event)) return;
     if (closeOnSelect) requestClose(event);
+  };
+
+  const single = value[0];
+  const time = single && "hour" in single ? new Time(single.hour, single.minute) : pendingTime;
+
+  const setTime = (next: Time | null, event?: Event) => {
+    setPendingTime(next);
+    if (!next || !single || !interactive) return;
+    const dated = "hour" in single ? single : toCalendarDateTime(single);
+    commit([dated.set({ hour: next.hour, minute: next.minute })], "time-change", event);
   };
 
   const openView = (date: DateValue) => {
@@ -688,6 +709,9 @@ export function useCalendar(options: CalendarOptions) {
     }),
     clear,
     selectPreset,
+    timed,
+    time,
+    setTime,
   };
 }
 

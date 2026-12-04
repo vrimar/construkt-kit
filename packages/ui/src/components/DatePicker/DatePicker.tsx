@@ -9,7 +9,7 @@ import { getPopupToggleProps } from "../popup";
 import { asRender } from "../renderContent";
 import { CalendarContent } from "./CalendarContent";
 import { CalendarProviders, calendarRootAttributes, useCalendarRoot } from "./calendarRoot";
-import { getDisplayLabel } from "./format";
+import { defaultFormatValue, getDisplayLabel } from "./format";
 import * as Parts from "./parts";
 import type { CalendarMode, DatePickerProps } from "./types";
 import { focusedCell } from "./useCalendar";
@@ -63,7 +63,7 @@ export function DatePickerBase(props: DatePickerProps<CalendarMode>) {
                     calendar.value,
                     calendar.selectionMode,
                     placeholder,
-                    formatValue,
+                    formatValue ?? defaultFormatValue(pickerProps),
                   )}
                 />
               ),

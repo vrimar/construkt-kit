@@ -82,6 +82,7 @@ export * from "./Table";
 export * from "./Tabs";
 export * from "./Tag";
 export * from "./TagsInput";
+export * from "./TimeField";
 export * from "./LocaleProvider";
 export * from "./Portal";
 export * from "./Text";

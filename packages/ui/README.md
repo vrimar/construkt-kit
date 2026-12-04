@@ -42,7 +42,7 @@ with it.
 **Drag and drop:** `defineDragType`, `useDraggable`, `useDropTarget` — typed drags between any elements, such as
 cards moved across lists; `getExternalData` also hands native data to `dataTransfer` readers like DataGrid's external drop
 
-**Date Pickers:** `Calendar`, `DatePicker`, `DatePickerSelect`
+**Date Pickers:** `Calendar`, `DatePicker`, `DatePickerSelect` — `granularity="minute"` (single dates) adds a time field and gives the value a time of day; `TimeField`, a time of day typed or stepped segment by segment in the locale's order, AM/PM on a 12-hour clock
 
 **Navigation & Text:** `Stepper` (read-only lifecycle steps: `done`, `current`, `upcoming`, `skipped`; `orientation` takes responsive values), `Link`, `Tabs`, `Accordion`, `Breadcrumb`, `Menu`, `NavRail`, `Text`, `Heading`, `Span`, `SearchHighlight`, `useHighlight`
 

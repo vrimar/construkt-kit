@@ -1,0 +1,16 @@
+- text: Disabled
+- group "Disabled":
+  - spinbutton "hour" [disabled]: /\d+/
+  - spinbutton "minute" [disabled]: /\d+/
+  - spinbutton "AM/PM" [disabled]
+- text: Read-only
+- group "Read-only":
+  - spinbutton "hour": /\d+/
+  - spinbutton "minute": /\d+/
+  - spinbutton "AM/PM"
+- text: Invalid
+- group "Invalid":
+  - spinbutton "hour": /\d+/
+  - spinbutton "minute": /\d+/
+  - spinbutton "AM/PM"
+- text: /Pick a time after \d+:\d+\./

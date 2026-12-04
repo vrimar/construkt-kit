@@ -69,6 +69,7 @@ import { tag } from "./tag";
 import { tagsInput } from "./tags-input";
 import { text } from "./text";
 import { textarea } from "./textarea";
+import { timeField } from "./time-field";
 import { toast } from "./toast";
 import { toggleGroup } from "./toggle-group";
 import { toolbar } from "./toolbar";
@@ -152,6 +153,7 @@ export const slotRecipes = {
   tabs,
   tag,
   tagsInput,
+  timeField,
   toast,
   toggleGroup,
   toolbar,

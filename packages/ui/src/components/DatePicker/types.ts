@@ -21,8 +21,8 @@ export const defaultRangePresets: RangePreset[] = [
   { label: "Last 90 days", value: "last90Days" },
 ];
 
-/** What picked the new dates: a day, month or year cell (pressed or Enter), a preset or a clear. */
-export type DateValueChangeReason = "item-press" | "preset-press" | "clear-press";
+/** What picked the new dates: a day, month or year cell (pressed or Enter), a preset, a clear or the time field. */
+export type DateValueChangeReason = "item-press" | "preset-press" | "clear-press" | "time-change";
 
 /** Why `onValueChange` was called, and a way to keep the dates as they are. */
 export type DateValueChangeDetails = ChangeDetails<DateValueChangeReason>;
@@ -48,6 +48,16 @@ export type CalendarMode = "single" | "range" | "multiple";
 
 export interface SingleCalendarProps extends CalendarBaseProps {
   selectionMode?: "single";
+  /**
+   * `minute` adds a time field under the grid and gives the value a time of day, as a
+   * `CalendarDateTime` (or the `ZonedDateTime` passed in). A DatePicker then stays open after a
+   * day is picked. @default "day"
+   */
+  granularity?: "day" | "minute";
+  /** The time field's clock. @default the locale's */
+  hourCycle?: 12 | 24;
+  /** The time field's label. @default "Time" */
+  timeLabel?: string;
   value?: DateValue;
   defaultValue?: DateValue;
   onValueChange?: (value: DateValue | undefined, details: DateValueChangeDetails) => void;

@@ -725,6 +725,18 @@ export const stories = {
     title: "Components/DatePicker",
     tags: [],
   },
+  "components-datepicker--with-time": {
+    file: "packages/ui/src/components/DatePicker/DatePicker.stories.tsx",
+    exportName: "WithTime",
+    title: "Components/DatePicker",
+    tags: [],
+  },
+  "components-datepicker--with-time-open": {
+    file: "packages/ui/src/components/DatePicker/DatePicker.stories.tsx",
+    exportName: "WithTimeOpen",
+    title: "Components/DatePicker",
+    tags: ["open-state"],
+  },
   "components-dialog--default": {
     file: "packages/ui/src/components/Dialog/Dialog.stories.tsx",
     exportName: "Default",
@@ -2289,6 +2301,24 @@ export const stories = {
     file: "packages/ui/src/components/ThemeToggle/ThemeToggle.stories.tsx",
     exportName: "Light",
     title: "Components/ThemeToggle",
+    tags: [],
+  },
+  "components-timefield--in-field": {
+    file: "packages/ui/src/components/TimeField/TimeField.stories.tsx",
+    exportName: "InField",
+    title: "Components/TimeField",
+    tags: [],
+  },
+  "components-timefield--locales": {
+    file: "packages/ui/src/components/TimeField/TimeField.stories.tsx",
+    exportName: "Locales",
+    title: "Components/TimeField",
+    tags: [],
+  },
+  "components-timefield--states": {
+    file: "packages/ui/src/components/TimeField/TimeField.stories.tsx",
+    exportName: "States",
+    title: "Components/TimeField",
     tags: [],
   },
   "components-toast--default": {

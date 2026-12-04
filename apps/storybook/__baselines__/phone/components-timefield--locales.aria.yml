@@ -1,0 +1,13 @@
+- text: en-GB
+- group "en-GB":
+  - spinbutton "hour": /\d+/
+  - spinbutton "minute": /\d+/
+- text: ko-KR
+- group "ko-KR":
+  - spinbutton "AM/PM": 오전
+  - spinbutton "hour": /\d+/
+  - spinbutton "minute": /\d+/
+- text: fi-FI
+- group "fi-FI":
+  - spinbutton "hour": /\d+/
+  - spinbutton "minute": /\d+/

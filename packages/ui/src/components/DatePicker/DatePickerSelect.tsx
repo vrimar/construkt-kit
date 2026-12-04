@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { SelectButton, type SelectButtonProps } from "../Buttons";
 import { DatePickerBase } from "./DatePicker";
 import type { DateValue } from "./dateUtils";
-import { getDisplayLabel } from "./format";
+import { defaultFormatValue, getDisplayLabel } from "./format";
 import type { CalendarMode, DatePickerSelectProps } from "./types";
 import { useCalendarContext } from "./useCalendar";
 
@@ -48,7 +48,7 @@ const DatePickerSelectBase = ({
     trigger={
       <DatePickerSelectTrigger
         placeholder={props.placeholder}
-        formatValue={props.formatValue}
+        formatValue={props.formatValue ?? defaultFormatValue(props)}
         size={size}
         variant={variant}
         clearLabel={props.clearLabel ?? "Clear date"}

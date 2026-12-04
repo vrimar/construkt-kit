@@ -21,6 +21,7 @@ export const datePicker = defineSlotRecipe({
     "tableHead",
     "tableHeader",
     "tableRow",
+    "timeLabel",
     "trigger",
     "view",
     "viewControl",
@@ -28,6 +29,11 @@ export const datePicker = defineSlotRecipe({
   ],
   base: {
     ...pickerParts,
+    timeLabel: {
+      textStyle: "sm",
+      fontWeight: "medium",
+      color: "fg.muted",
+    },
     tableHeader: {
       color: "fg.muted",
       fontWeight: "semibold",

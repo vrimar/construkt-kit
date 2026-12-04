@@ -1,5 +1,5 @@
 import preview from "@construkt-kit/story-kit/preview";
-import { parseDate } from "@internationalized/date";
+import { parseDate, parseDateTime } from "@internationalized/date";
 import { fn } from "storybook/test";
 
 import { DatePicker, DatePickerSelect, defaultRangePresets } from ".";
@@ -81,6 +81,35 @@ export const Open = meta.story({
       <DatePicker
         defaultOpen
         defaultValue={parseDate("2026-03-12")}
+        onValueChange={fn()}
+      />
+    </Box>
+  ),
+});
+
+export const WithTime = meta.story({
+  render: () => (
+    <Box maxW="320px">
+      <Field label="Fieldwork starts">
+        <DatePicker
+          granularity="minute"
+          defaultValue={parseDateTime("2026-03-12T09:30")}
+          onValueChange={fn()}
+        />
+      </Field>
+    </Box>
+  ),
+});
+
+export const WithTimeOpen = meta.story({
+  tags: ["open-state"],
+  render: () => (
+    <Box maxW="320px">
+      <DatePicker
+        defaultOpen
+        granularity="minute"
+        hourCycle={24}
+        defaultValue={parseDateTime("2026-03-12T17:45")}
         onValueChange={fn()}
       />
     </Box>
