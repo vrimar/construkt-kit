@@ -9,6 +9,21 @@ const toHex = (color: string) => {
   return `#${channels.join("")}`;
 };
 
+export function resolveColors(colors: readonly string[], colorScheme: ResolvedColorMode): string[] {
+  const probe = document.createElement("span");
+  probe.className = colorScheme;
+  probe.hidden = true;
+  document.body.append(probe);
+  try {
+    return colors.map((color) => {
+      probe.style.color = color;
+      return toHex(getComputedStyle(probe).color);
+    });
+  } finally {
+    probe.remove();
+  }
+}
+
 /**
  * Resolves a CSS colour, such as a token's `var(--colors-brand-solid-bg)`, against the page's
  * styles in `colorScheme`, whatever scheme the page is in. Returns `#rrggbb` for an opaque
@@ -16,14 +31,6 @@ const toHex = (color: string) => {
  * exported images and documents. Browser only.
  */
 export function resolveColor(color: string, colorScheme: ResolvedColorMode): string {
-  const probe = document.createElement("span");
-  probe.className = colorScheme;
-  probe.hidden = true;
-  probe.style.color = color;
-  document.body.append(probe);
-  try {
-    return toHex(getComputedStyle(probe).color);
-  } finally {
-    probe.remove();
-  }
+  const [resolved] = resolveColors([color], colorScheme);
+  return resolved ?? color;
 }

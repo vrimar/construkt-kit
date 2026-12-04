@@ -6,4 +6,5 @@ export {
   colorModeScript,
   createColorModeScript,
 } from "./colorModeScript";
+export { type ChartPalette, resolveChartPalette } from "./resolveChartPalette";
 export { resolveColor } from "./resolveColor";

@@ -1,0 +1,103 @@
+- table:
+  - rowgroup:
+    - row "Token Light Dark":
+      - columnheader "Token"
+      - columnheader "Light"
+      - columnheader "Dark"
+  - rowgroup:
+    - 'row "chart.categorical.1 #468dff #3583ff"':
+      - cell "chart.categorical.1"
+      - cell "#468dff"
+      - cell "#3583ff"
+    - 'row "chart.categorical.2 #ed6700 #e16000"':
+      - cell "chart.categorical.2"
+      - cell "#ed6700"
+      - cell "#e16000"
+    - 'row "chart.categorical.3 #00a193 #00988a"':
+      - cell "chart.categorical.3"
+      - cell "#00a193"
+      - cell "#00988a"
+    - 'row "chart.categorical.4 #b56cff #b05dff"':
+      - cell "chart.categorical.4"
+      - cell "#b56cff"
+      - cell "#b05dff"
+    - 'row "chart.categorical.5 #ff5152 #fc3a40"':
+      - cell "chart.categorical.5"
+      - cell "#ff5152"
+      - cell "#fc3a40"
+    - 'row "chart.categorical.6 #009dba #0094b0"':
+      - cell "chart.categorical.6"
+      - cell "#009dba"
+      - cell "#0094b0"
+    - 'row "chart.categorical.7 #be8500 #b57c00"':
+      - cell "chart.categorical.7"
+      - cell "#be8500"
+      - cell "#b57c00"
+    - 'row "chart.categorical.8 #fc44a4 #f33899"':
+      - cell "chart.categorical.8"
+      - cell "#fc44a4"
+      - cell "#f33899"
+    - 'row "chart.sequential.1 #eaf3fe #0f1c3c"':
+      - cell "chart.sequential.1"
+      - cell "#eaf3fe"
+      - cell "#0f1c3c"
+    - 'row "chart.sequential.2 #bfd8fb #172e68"':
+      - cell "chart.sequential.2"
+      - cell "#bfd8fb"
+      - cell "#172e68"
+    - 'row /chart\.sequential\.3 #8bb7f8 #\d+/':
+      - cell "chart.sequential.3"
+      - cell "#8bb7f8"
+      - cell /#\d+/
+    - 'row "chart.sequential.4 #639cf5 #2c57ad"':
+      - cell "chart.sequential.4"
+      - cell "#639cf5"
+      - cell "#2c57ad"
+    - 'row "chart.sequential.5 #236eef #427cde"':
+      - cell "chart.sequential.5"
+      - cell "#236eef"
+      - cell "#427cde"
+    - 'row "chart.sequential.6 #104ac4 #75a5ef"':
+      - cell "chart.sequential.6"
+      - cell "#104ac4"
+      - cell "#75a5ef"
+    - 'row "chart.sequential.7 #052da1 #a6c9f9"':
+      - cell "chart.sequential.7"
+      - cell "#052da1"
+      - cell "#a6c9f9"
+    - 'row "chart.diverging.1 #ca252a #f64f4e"':
+      - cell "chart.diverging.1"
+      - cell "#ca252a"
+      - cell "#f64f4e"
+    - 'row /chart\.diverging\.2 #f77b78 #\d+/':
+      - cell "chart.diverging.2"
+      - cell "#f77b78"
+      - cell /#\d+/
+    - 'row "chart.diverging.3 #fbcac9 #4a2824"':
+      - cell "chart.diverging.3"
+      - cell "#fbcac9"
+      - cell "#4a2824"
+    - 'row "chart.diverging.4 #f3f4f6 #181c23"':
+      - cell "chart.diverging.4"
+      - cell "#f3f4f6"
+      - cell "#181c23"
+    - 'row "chart.diverging.5 #bfd8fb #1c2f5f"':
+      - cell "chart.diverging.5"
+      - cell "#bfd8fb"
+      - cell "#1c2f5f"
+    - 'row "chart.diverging.6 #6aa1f6 #2a54a8"':
+      - cell "chart.diverging.6"
+      - cell "#6aa1f6"
+      - cell "#2a54a8"
+    - 'row "chart.diverging.7 #1a60e0 #4689f4"':
+      - cell "chart.diverging.7"
+      - cell "#1a60e0"
+      - cell "#4689f4"
+    - 'row "chart.emphasis #528cff #4381ff"':
+      - cell "chart.emphasis"
+      - cell "#528cff"
+      - cell "#4381ff"
+    - 'row "chart.muted #8091aa #7788a0"':
+      - cell "chart.muted"
+      - cell "#8091aa"
+      - cell "#7788a0"

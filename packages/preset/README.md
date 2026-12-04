@@ -45,6 +45,26 @@ export const preset = createConstruktKitPreset({
 
 Tracks (slider, progress) sit on `subtle.bg`, the step every solid fill is guaranteed 3:1 against.
 
+## Chart colours
+
+`chart.*` colours charts and data marks. `panda codegen` checks them in light and dark: each series colour and
+`emphasis`/`muted` reaches 3:1 on `bg`, `bg.subtle` and cards, neighbouring series stay apart for typical and
+colour-blind (protan, deutan) vision, as do any two of the first three, and each scale step moves away from the surface.
+
+| Token                                 | Use                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `chart.categorical.1`–`8`             | Series identity, assigned in order and never cycled; fold a ninth series into "Other" |
+| `chart.sequential.1`–`7`              | Magnitude, one hue from near the surface (low) to far from it (high); flips in dark   |
+| `chart.diverging.1`–`7`               | Polarity: low pole at 1, neutral midpoint at 4, high pole at 7                        |
+| `chart.{sequential,diverging}.<n>.fg` | Text on that step, 4.5:1                                                              |
+| `chart.emphasis`                      | The one series or point a chart is about; follows the `brand` palette                 |
+| `chart.muted`                         | Context series and the "Other" bucket                                                 |
+
+Status colours (`danger`, `success`, …) stay for values that mean good or bad, with an icon and a label; never use them
+for a fifth series. Scatter, bubble and map charts, where any two colours can touch, take at most three series.
+Ordered marks such as funnel stages start at `chart.sequential.3`, the first step 2:1 from the surface.
+`resolveChartPalette` in `@construkt-kit/ui` resolves them for canvas libraries.
+
 ## Upgrading from 0.13
 
 - Pair it with ui 0.18, whose "Upgrading from 0.17" lists what shows in components

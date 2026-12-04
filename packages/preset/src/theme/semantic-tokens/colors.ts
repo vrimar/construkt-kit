@@ -1,5 +1,6 @@
 import type { SemanticTokens } from "@pandacss/types";
 
+import { chartColors, chartFailures } from "../color/chart";
 import { SURFACES, TEXT_MIN, contrastFailures } from "../color/contract";
 import {
   type GeneratedPalette,
@@ -166,6 +167,10 @@ function themeColors(
   });
   for (const [name, palette] of palettes)
     Object.assign(colors, overlayRoles(name, palette, colors, theme));
+  Object.assign(
+    colors,
+    chartColors({ theme, bg, neutral: neutralKey, brand: keys.brand, ink: text.DEFAULT }),
+  );
   return colors;
 }
 
@@ -207,6 +212,10 @@ export function createSemanticColors({
   const failures = contrastFailures(colors, paletteNames);
   if (failures.length > 0) {
     throw new Error(`Colour palettes fail WCAG AA contrast:\n${failures.join("\n")}`);
+  }
+  const chart = chartFailures(colors);
+  if (chart.length > 0) {
+    throw new Error(`Chart colours fail the data-viz checks:\n${chart.join("\n")}`);
   }
   return { colors: nest(colors) as SemanticTokens["colors"], paletteNames };
 }

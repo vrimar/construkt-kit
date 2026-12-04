@@ -356,6 +356,16 @@ app's mode: its top-layer element takes the document's scheme as its own scope c
 `resolveColor(color, colorScheme)` resolves a colour, such as a token's `var(--colors-brand-solid-bg)`, through such a
 scope and returns `#rrggbb`, for exported images and documents that can't read CSS variables.
 
+`resolveChartPalette(colorScheme)` resolves the preset's `chart.*` tokens the same way, for chart libraries that draw on
+a canvas: `categorical` (8), `sequential` (7), `diverging` (7), `emphasis` and `muted`. Resolve again when the mode
+changes:
+
+```tsx
+const { resolvedMode } = useColorMode();
+const palette = useMemo(() => resolveChartPalette(resolvedMode), [resolvedMode]);
+// ECharts: { color: palette.categorical, visualMap: { inRange: { color: palette.sequential } } }
+```
+
 ### Density
 
 Control and surface sizing runs on CSS-variable knobs that `html` sets. Override one on `:root` or any container to

@@ -2675,6 +2675,18 @@ export const stories = {
     title: "Docs/NavTree",
     tags: [],
   },
+  "foundations-chart-palette--resolved": {
+    file: "packages/ui/src/foundations/ChartPalette.stories.tsx",
+    exportName: "Resolved",
+    title: "Foundations/Chart palette",
+    tags: [],
+  },
+  "foundations-chart-palette--tokens": {
+    file: "packages/ui/src/foundations/ChartPalette.stories.tsx",
+    exportName: "Tokens",
+    title: "Foundations/Chart palette",
+    tags: [],
+  },
   "foundations-color-scheme--nested-scopes": {
     file: "packages/ui/src/foundations/ColorScheme.stories.tsx",
     exportName: "NestedScopes",

@@ -1,3 +1,4 @@
+import { CATEGORICAL, SCALE_STEPS } from "./chart";
 import type { Theme } from "./generate";
 import { composite, contrast } from "./oklch";
 
@@ -72,11 +73,30 @@ const GLOBAL_PAIRS: Pair[] = [
   ),
 ];
 
+const steps = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+
+const CHART_PAIRS: Pair[] = [
+  ...[
+    ...steps(CATEGORICAL.length).map((n) => `chart.categorical.${n}`),
+    "chart.emphasis",
+    "chart.muted",
+  ].flatMap((mark) =>
+    ["bg", "bg.subtle", "neutral.surface.bg"].map((bg): Pair => [mark, bg, NON_TEXT_MIN]),
+  ),
+  ...["sequential", "diverging"].flatMap((scale) =>
+    steps(SCALE_STEPS).map((n): Pair => [
+      `chart.${scale}.${n}.fg`,
+      `chart.${scale}.${n}`,
+      TEXT_MIN,
+    ]),
+  ),
+];
+
 export function contrastFailures(
   colors: Record<Theme, Record<string, string>>,
   palettes: string[],
 ): string[] {
-  const pairs = [...GLOBAL_PAIRS, ...palettes.flatMap(palettePairs)];
+  const pairs = [...GLOBAL_PAIRS, ...CHART_PAIRS, ...palettes.flatMap(palettePairs)];
   const failures: string[] = [];
   for (const theme of Object.keys(colors) as Theme[]) {
     const c = colors[theme];

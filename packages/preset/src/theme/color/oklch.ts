@@ -94,3 +94,35 @@ export function withAlpha(hex: string, alpha: number): string {
   const a8 = Math.ceil(Math.min(1, Math.max(0, alpha)) * 255);
   return `${hex.slice(0, 7)}${a8.toString(16).padStart(2, "0")}`;
 }
+
+/** Dichromat vision, simulated with Machado, Oliveira and Fernandes (2009) at severity 1. */
+export type Dichromacy = "protan" | "deutan";
+
+const MACHADO: Record<Dichromacy, readonly Rgb[]> = {
+  protan: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+  deutan: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881],
+  ],
+};
+
+function seenOklab(hex: string, vision?: Dichromacy): Rgb {
+  const lin = hexToRgb(hex).map(toLinear) as Rgb;
+  if (!vision) return linearToOklab(lin);
+  const seen = MACHADO[vision].map(([r, g, b]) =>
+    Math.min(1, Math.max(0, r * lin[0] + g * lin[1] + b * lin[2])),
+  );
+  return linearToOklab(seen as Rgb);
+}
+
+/** Euclidean distance in OKLab ×100, as seen with typical vision or `vision`. */
+export function deltaE(a: string, b: string, vision?: Dichromacy): number {
+  const x = seenOklab(a, vision);
+  const y = seenOklab(b, vision);
+  return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+}
