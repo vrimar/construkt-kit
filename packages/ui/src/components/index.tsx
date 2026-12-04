@@ -96,3 +96,8 @@ export * from "./Tree";
 export type { MobileLayout, MobileLayoutProps } from "../primitives/popup";
 export { hasOpenOverlay, useHasOpenOverlay, useLayerBranch } from "../primitives/layer";
 export { getTabbables, isFocusable } from "../primitives/focus";
+export {
+  type FieldControlState,
+  type UseFieldControlOptions,
+  useFieldControl,
+} from "../primitives/field";

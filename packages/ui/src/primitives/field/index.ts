@@ -26,5 +26,6 @@ export {
   useFieldControlState,
 } from "./useFieldControlState";
 export { fieldInputState, useFieldInputProps } from "./useFieldInputProps";
+export { type UseFieldControlOptions, useFieldControl } from "./useFieldControl";
 export { useFormFieldState } from "./useFormFieldState";
 export { hiddenFormInputProps, hiddenInputClass, useHiddenInputValue } from "./hiddenInput";

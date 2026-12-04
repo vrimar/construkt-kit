@@ -61,6 +61,7 @@ cards moved across lists; `getExternalData` also hands native data to `dataTrans
 | `useComposedRefs`                       | One ref callback that feeds every ref it is given                                                  |
 | `useControlledMirror`                   | Mirror a controlled value into local state, ignoring its echoes                                    |
 | `useFileSelect`                         | Returns a file-picker opener; `onSelect` gets the parsed files                                     |
+| `useFieldControl`                       | Joins a control built outside the kit to its `Field`; the label focuses it                         |
 | `useHotkeys`                            | Run a handler when a shortcut such as `Mod+K` is pressed                                           |
 | `useHotkeyHandler`                      | `useHotkeys` scoped to an element: returns its `onKeyDown`                                         |
 | `useLatestRef`                          | Ref to the last committed value, for stable callbacks                                              |
