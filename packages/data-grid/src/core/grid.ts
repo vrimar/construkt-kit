@@ -1029,6 +1029,14 @@ export class GridCore<TRow, TNode = unknown> {
     return cells && { text: encodeTsv(cells), html: encodeHtml(cells) };
   }
 
+  rangeRects(): IndexRect[] {
+    return this.selection.rangeRects();
+  }
+
+  selectRect(rect: IndexRect): void {
+    this.selection.selectRect(rect);
+  }
+
   getState(): DataGridState {
     return toSnapshot(this.stateValues());
   }

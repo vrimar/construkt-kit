@@ -57,7 +57,13 @@ export type {
   DropIndicator,
   DropPosition,
 } from "../core/dnd/types";
-export type { CellChange, HeaderRename } from "../core/editing/controller";
+export type {
+  CellChange,
+  CellsChangeDetails,
+  HeaderRename,
+  PasteRejection,
+  RejectedCell,
+} from "../core/editing/controller";
 export type { FlashTargets } from "../core/flash";
 export type { VisibleRange } from "../core/grid";
 export type { HitRegion } from "../core/layout/hit";
@@ -166,6 +172,11 @@ export interface DataGridApi {
   resetRowHeight(rowId: RowId): void;
   /** Writes what Mod+C would copy to the clipboard as TSV and HTML; `false` when there is nothing to copy. */
   copy(): Promise<boolean>;
+  /**
+   * Pastes the clipboard as Mod+V would, asking the browser to read it; `false` when the grid takes
+   * no paste, as without `onCellsChange` or with several ranges selected.
+   */
+  paste(): Promise<boolean>;
   /** The range's viewport rect, mounted or not, for anchoring a toolbar to a selection. */
   getRangeRect(range: CellRange): DOMRect | null;
   /** Briefly highlights rows, columns or cells, such as ones that just changed. */
@@ -212,6 +223,10 @@ export interface DataGridLabels {
   copyRefused: string;
   /** Announced after Mod+C copies. */
   copied: string;
+  /** Announced after a paste, with the cells it changed and those it refused or that fell past the grid's edge. */
+  pasted: (changed: number, refused: number) => string;
+  /** Announced when a paste meets several selected ranges. */
+  pasteRefused: string;
   /** Announced once a keyboard move has been applied, numbered as screen readers number rows: header rows count. */
   rowMoved: (position: number, rowCount: number) => string;
   columnMoved: (position: number, columnCount: number) => string;

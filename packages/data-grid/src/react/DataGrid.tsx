@@ -32,7 +32,7 @@ import { selectionColumn } from "./selectionColumn";
 import { SharedMenu } from "./SharedMenu";
 import { StatusBar } from "./StatusBar";
 import type { DataGridLabels, DataGridOwnProps, DataGridProps } from "./types";
-import { useCopyHandler } from "./useClipboard";
+import { useClipboardHandlers } from "./useClipboard";
 import { useExternalDrop, useGripDrop } from "./useDragDrop";
 import { useGridApi } from "./useGridApi";
 import {
@@ -57,6 +57,9 @@ const DEFAULT_LABELS: DataGridLabels = {
   resizeColumn: "Resize column",
   copyRefused: "Can't copy ranges that share neither rows nor columns",
   copied: "Copied",
+  pasted: (changed, refused) =>
+    `Pasted ${changed} ${changed === 1 ? "cell" : "cells"}${refused > 0 ? `, ${refused} not pasted` : ""}`,
+  pasteRefused: "Can't paste into several ranges",
   rowMoved: (position, count) => `Moved to row ${position} of ${count}`,
   columnMoved: (position, count) => `Moved to column ${position} of ${count}`,
   dragging: (count) => `${count} items`,
@@ -198,13 +201,13 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
   useGridOptions(core, { ...coreOptions, ...grip.options, onKeyboardMove });
 
   const tooltip = useCellTooltip(core);
-  useCopyHandler(core, scroller, { announce, labels: latestLabels });
+  useClipboardHandlers(core, scroller, { announce, labels: latestLabels });
   const pointer = usePointerSelection({ ...own, core, scroller });
   const externalDrop = useExternalDrop(core, scroller, own);
   useGridMeasurements(core, scroller, rowProbe, headerProbe, gutterProbe);
   useGridScroll(core, scroller, bandRef, onVisibleRangeChange);
   const focus = useGridFocus(core, scroller);
-  const autosize = useGridApi(core, { ...own, scroller, rootRef });
+  const autosize = useGridApi(core, { ...own, scroller, rootRef, labels: latestLabels, announce });
   const onAutosize = useCallback((columnId: string) => autosize([columnId]), [autosize]);
   const keyboard = useGridKeyboard(core, {
     ...own,

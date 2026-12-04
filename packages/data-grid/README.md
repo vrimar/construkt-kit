@@ -117,7 +117,7 @@ room for the centre region are suspended until the grid is wide enough, and kept
 | `resetColumnWidth(id)`                                              | Drops the user's width                                                                                      |
 | `setColumnHidden(id, hidden)`, `setColumnPinned(id, side \| false)` | Hide/show and pin, for an app's own column chooser                                                          |
 | `setRowExpanded(id, expanded)`, `resetRowHeight(id)`                | Tree rows and row heights                                                                                   |
-| `copy()`                                                            | Writes what Mod+C would copy, as TSV and HTML                                                               |
+| `copy()`, `paste()`                                                 | Writes what Mod+C would copy, as TSV and HTML; pastes the clipboard as Mod+V would, asking to read it       |
 | `getRangeRect(range)`                                               | Viewport rect of a range, mounted or not, to anchor a toolbar at `onSelectionEnd`                           |
 | `flash({ rows, columns, cells, kind })`                             | Briefly tints rows, columns or cells, such as ones that changed; `kind` is a `CellTone`, `brand` by default |
 | `startColumnResize(id)`                                             | Keyboard resize: ← / → resize the column, Shift for 50px steps, Enter or Escape returns                     |
@@ -201,12 +201,20 @@ cell: {
 
 A `CellSpec` with `editable: true` edits its text in place: F2 or a double-click opens the editor with the text
 selected, Enter or leaving the field commits, Escape cancels, Tab commits and moves on. `onCellsChange` receives
-`[{ rowId, columnId, row, value, previousValue }]`, with `value` from `parse(text, ctx)` when the spec has one; the
-grid keeps showing `rows` until they change. A column with `headerEditable` renames its header on double-click,
-calling `onHeaderRename({ columnId, name })`; a custom `header` names its text with `headerText`. Text that comes back
-unchanged reports nothing; empty text is reported, for the app to refuse.
+`[{ rowId, columnId, row, value, previousValue }]` and `{ source: "edit" }`, with `value` from `parse(text, ctx)` when
+the spec has one; the grid keeps showing `rows` until they change. A column with `headerEditable` renames its header
+on double-click, calling `onHeaderRename({ columnId, name })`; a custom `header` names its text with `headerText`.
+Text that comes back unchanged reports nothing; empty text is reported, for the app to refuse.
 Style props, `className` and `style` go to the root element. Row height follows the size and the app's
 `data-density`; coarse pointers get 44px rows.
+
+Mod+V pastes tab-separated text or an HTML table, such as a spreadsheet's, from the active cell. Over one selected
+range it repeats the block when the range holds a whole number of blocks, so one value fills the range; several
+ranges refuse it, announcing `labels.pasteRefused`. The pasted cells become the range. A paste reports through one
+`onCellsChange` call with `details.source` `"paste"`: the cells whose text would change, read through `parse`, and in
+`details.rejected` those it refused, `readOnly` where the cell isn't `editable` and `invalid` where the text makes no
+value for its editor. `details.outside` counts cells past the last row or column. Refused cells flash `danger`, and
+the grid announces `labels.pasted(changed, refused)`. An open editor keeps Mod+V.
 
 ### Keyboard
 

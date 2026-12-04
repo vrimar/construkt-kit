@@ -1,0 +1,57 @@
+- grid "Translations":
+  - rowgroup:
+    - row "Key English French":
+      - columnheader "Key"
+      - columnheader "English"
+      - columnheader "French"
+  - rowgroup:
+    - row "Q1 How old are you? Quel âge avez-vous ?":
+      - rowheader "Q1"
+      - gridcell "How old are you?"
+      - gridcell "Quel âge avez-vous ?"
+    - row /Q1_1 Under \d+ Moins de \d+ ans/:
+      - rowheader "Q1_1"
+      - gridcell /Under \d+/
+      - gridcell /Moins de \d+ ans/
+    - row /Q1_2 \d+ to \d+ \d+ à \d+ ans/:
+      - rowheader "Q1_2"
+      - gridcell /\d+ to \d+/
+      - gridcell /\d+ à \d+ ans/
+    - row /Q1_3 \d+ to \d+/:
+      - rowheader "Q1_3"
+      - gridcell /\d+ to \d+/
+      - gridcell
+    - row /Q1_4 \d+ or older/:
+      - rowheader "Q1_4"
+      - gridcell /\d+ or older/
+      - gridcell
+    - row "Q2 Which region do you live in? Dans quelle région habitez-vous ?":
+      - rowheader "Q2"
+      - gridcell "Which region do you live in?"
+      - gridcell "Dans quelle région habitez-vous ?"
+    - row "Q2_1 North Nord":
+      - rowheader "Q2_1"
+      - gridcell "North"
+      - gridcell "Nord"
+    - row "Q2_2 South":
+      - rowheader "Q2_2"
+      - gridcell "South"
+      - gridcell
+    - row "Q2_3 East":
+      - rowheader "Q2_3"
+      - gridcell "East"
+      - gridcell
+    - row "Q2_4 West":
+      - rowheader "Q2_4"
+      - gridcell "West"
+      - gridcell
+    - row "Q3 How satisfied are you with the service?":
+      - rowheader "Q3"
+      - gridcell "How satisfied are you with the service?"
+      - gridcell
+    - row "Q3_1 Very satisfied":
+      - rowheader "Q3_1"
+      - gridcell "Very satisfied"
+      - gridcell
+- paragraph: Copy rows from a spreadsheet and paste them here
+- status

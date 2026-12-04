@@ -16,18 +16,20 @@ import {
   naturalWidths,
   resizeHandleSelector,
 } from "./dom";
-import type { DataGridApi, DataGridOwnProps } from "./types";
-import { writeClipboard } from "./useClipboard";
+import type { DataGridApi, DataGridLabels, DataGridOwnProps } from "./types";
+import { pasteAnnouncement, pasteInto, readClipboard, writeClipboard } from "./useClipboard";
 import type { AnyGridCore } from "./useGridCore";
 
 interface GridApiOptions extends Pick<DataGridOwnProps<unknown>, "commands" | "apiRef"> {
   scroller: HTMLElement | null;
   rootRef: RefObject<HTMLElement | null>;
+  labels: Readonly<RefObject<DataGridLabels>>;
+  announce: (message: string) => void;
 }
 
 export function useGridApi(
   core: AnyGridCore,
-  { scroller, rootRef, commands, apiRef }: GridApiOptions,
+  { scroller, rootRef, commands, apiRef, labels, announce }: GridApiOptions,
 ) {
   const apiHolder = useRef<DataGridApi | null>(null);
   const latestCommands = useLatestRef(commands);
@@ -87,6 +89,12 @@ export function useGridApi(
       setRowExpanded: (rowId, expanded) => core.setRowExpanded(rowId, expanded),
       resetRowHeight: (rowId) => core.resetRowHeight(rowId),
       copy: () => writeClipboard(core),
+      paste: async () => {
+        const { text, html } = await readClipboard();
+        const outcome = pasteInto(core, text, html);
+        if (outcome !== null) announce(pasteAnnouncement(labels.current, outcome));
+        return outcome !== null && outcome !== "refused";
+      },
       getRangeRect: (range) => {
         const [rect] = core.selection.rangeRects([range]);
         return rect && scroller ? clientRect(scroller, core.viewportBox(rect)) : null;
@@ -109,7 +117,7 @@ export function useGridApi(
       },
       renameHeader: (columnId) => core.editing.startHeader(columnId),
     }),
-    [core, scroller, autosize],
+    [core, scroller, autosize, labels, announce],
   );
   useLayoutEffect(() => {
     apiHolder.current = api;

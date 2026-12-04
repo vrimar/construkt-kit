@@ -16,7 +16,9 @@ import { useMemo, useRef, useState } from "react";
 import { type FixtureRow, createFixture, moveIds } from "../../test/fixture";
 import { DataGrid } from "./DataGrid";
 import type {
+  CellChange,
   CellSpec,
+  CellsChangeDetails,
   ColumnDef,
   DataGridApi,
   DataGridProps,
@@ -1095,4 +1097,76 @@ export const CellMarks = meta.story({
       height="240px"
     />
   ),
+});
+
+interface Translation {
+  id: string;
+  source: string;
+  translation: string;
+}
+
+const TRANSLATIONS: Translation[] = [
+  ["Q1", "How old are you?", "Quel âge avez-vous ?"],
+  ["Q1_1", "Under 18", "Moins de 18 ans"],
+  ["Q1_2", "18 to 34", "18 à 34 ans"],
+  ["Q1_3", "35 to 54", ""],
+  ["Q1_4", "55 or older", ""],
+  ["Q2", "Which region do you live in?", "Dans quelle région habitez-vous ?"],
+  ["Q2_1", "North", "Nord"],
+  ["Q2_2", "South", ""],
+  ["Q2_3", "East", ""],
+  ["Q2_4", "West", ""],
+  ["Q3", "How satisfied are you with the service?", ""],
+  ["Q3_1", "Very satisfied", ""],
+].map(([id, source, translation]) => ({ id, source, translation }));
+
+const translationColumns: ColumnDef<Translation>[] = [
+  { id: "id", header: "Key", field: "id", width: 80, pinned: "left", rowHeader: true },
+  { id: "source", header: "English", field: "source", width: 300 },
+  {
+    id: "translation",
+    header: "French",
+    field: "translation",
+    width: 300,
+    cell: { editable: true },
+  },
+];
+
+const applyChanges = <TRow extends { id: string }>(
+  rows: readonly TRow[],
+  changes: readonly CellChange<TRow>[],
+): TRow[] =>
+  rows.map((row) => {
+    const own = changes.filter((change) => change.rowId === row.id);
+    return own.length === 0
+      ? row
+      : { ...row, ...Object.fromEntries(own.map((change) => [change.columnId, change.value])) };
+  });
+
+const pasteSummary = (changes: readonly unknown[], details: CellsChangeDetails) =>
+  details.source === "paste"
+    ? `Pasted ${changes.length}; ${details.rejected.length} refused, ${details.outside} past the edge`
+    : `Edited ${changes.length}`;
+
+function TranslationsDemo() {
+  const [rows, setRows] = useState(TRANSLATIONS);
+  const [summary, setSummary] = useState("Copy rows from a spreadsheet and paste them here");
+  return (
+    <DataGrid
+      rows={rows}
+      getRowId={(row) => row.id}
+      columnDefs={translationColumns}
+      onCellsChange={(changes, details) => {
+        setRows((current) => applyChanges(current, changes));
+        setSummary(pasteSummary(changes, details));
+      }}
+      statusBar={<Text>{summary}</Text>}
+      aria-label="Translations"
+      height="420px"
+    />
+  );
+}
+
+export const Translations = meta.story({
+  render: () => <TranslationsDemo />,
 });

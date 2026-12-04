@@ -2741,6 +2741,12 @@ export const stories = {
     title: "Data/DataGrid",
     tags: [],
   },
+  "data-datagrid--translations": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "Translations",
+    title: "Data/DataGrid",
+    tags: [],
+  },
   "data-datagrid--tree-rows": {
     file: "packages/data-grid/src/react/DataGrid.stories.tsx",
     exportName: "TreeRows",

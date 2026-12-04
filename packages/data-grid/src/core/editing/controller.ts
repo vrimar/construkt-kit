@@ -1,10 +1,16 @@
+import type { CellBlock } from "../clipboard/decode";
 import { type ColumnModel, headerText } from "../columns/columnModel";
 import type { CellRenderContext, CellSpec } from "../columns/types";
+import type { FlashTargets } from "../flash";
 import type { RowModel } from "../rows/rowModel";
 import type { RowId } from "../rows/rowNode";
 import type { CellPosition } from "../selection/navigation";
+import type { IndexRect } from "../selection/ranges";
 import type { CellAddress, GridTarget } from "../selection/types";
+import type { CellSpan } from "../spans/spanIndex";
 import type { Channels } from "../store/channels";
+import { pasteTarget } from "./paste";
+import { readCellText } from "./values";
 
 export const EDITING_CHANNEL = "editing";
 
@@ -22,14 +28,42 @@ export interface CellChange<TRow> {
   previousValue: unknown;
 }
 
+/** Why a paste left a cell as it was. */
+export type PasteRejection = "readOnly" | "invalid";
+
+export interface RejectedCell extends CellAddress {
+  /** The text pasted into the cell. */
+  text: string;
+  /** `"readOnly"`: the cell isn't `editable`. `"invalid"`: the text makes no value for its editor. */
+  reason: PasteRejection;
+}
+
+export interface CellsChangeDetails {
+  source: "edit" | "paste";
+  /** Cells a paste refused; empty for an edit. */
+  rejected: readonly RejectedCell[];
+  /** Pasted cells past the last row or column, which have nowhere to go. */
+  outside: number;
+}
+
+export interface PasteOutcome {
+  changed: number;
+  /** Rejected cells and cells past the grid's edge. */
+  refused: number;
+}
+
 export interface HeaderRename {
   columnId: string;
   name: string;
 }
 
 export interface EditingOptions<TRow> {
-  /** Called with the cells an edit commits; the grid keeps showing `rows` until they change. */
-  onCellsChange?: (changes: readonly CellChange<TRow>[]) => void;
+  /**
+   * Called with the cells an edit commits, or a paste changes; the grid keeps showing `rows` until
+   * they change. A paste calls it once, with the cells it refused in `details`, even when it changed
+   * none.
+   */
+  onCellsChange?: (changes: readonly CellChange<TRow>[], details: CellsChangeDetails) => void;
   /** Called when a header rename commits with a different name. */
   onHeaderRename?: (rename: HeaderRename) => void;
 }
@@ -43,6 +77,7 @@ export interface EditingHost<TRow, TNode> {
   readonly channels: Channels;
   readonly rowModel: RowModel<TRow>;
   readonly columns: ColumnModel<TRow, TNode>;
+  readonly spans: { readonly active: boolean; spanAt(row: number, column: number): CellSpan };
   activePosition(): CellPosition | null;
   setActiveCell(position: CellPosition): void;
   positionOf(address: CellAddress): CellPosition | null;
@@ -51,7 +86,13 @@ export interface EditingHost<TRow, TNode> {
     row: number,
     column: number,
   ): { spec: CellSpec<TRow, TNode>; ctx: CellRenderContext<TRow> };
+  rangeRects(): IndexRect[];
+  selectRect(rect: IndexRect): void;
+  flash(targets: FlashTargets): void;
 }
+
+const NO_REJECTIONS: readonly RejectedCell[] = [];
+const EDIT: CellsChangeDetails = { source: "edit", rejected: NO_REJECTIONS, outside: 0 };
 
 export class GridEditing<TRow, TNode> {
   private current: EditState | null = null;
@@ -118,16 +159,75 @@ export class GridEditing<TRow, TNode> {
     const position = this.host.positionOf(target);
     if (!position) return;
     const { spec, ctx } = this.host.resolveCell(position.row, position.column);
-    const value = spec.parse ? spec.parse(text, ctx) : text;
-    this.options().onCellsChange?.([
-      {
-        rowId: target.rowId,
-        columnId: target.columnId,
-        row: ctx.row,
-        value,
-        previousValue: ctx.value,
-      },
-    ]);
+    const reading = readCellText(spec, text, ctx);
+    if (!reading.ok) return;
+    this.options().onCellsChange?.(
+      [
+        {
+          rowId: target.rowId,
+          columnId: target.columnId,
+          row: ctx.row,
+          value: reading.value,
+          previousValue: ctx.value,
+        },
+      ],
+      EDIT,
+    );
+  }
+
+  /**
+   * Writes a block of cells over the selected range or from the active cell, through
+   * `onCellsChange`; `"refused"` while several ranges are selected, `null` with nowhere to paste.
+   */
+  paste(cells: CellBlock): PasteOutcome | "refused" | null {
+    const onCellsChange = this.options().onCellsChange;
+    const active = this.host.activePosition();
+    if (!onCellsChange || !active || cells.length === 0) return null;
+    const ranges = this.host.rangeRects();
+    if (ranges.length > 1) return "refused";
+    const { rect, textAt } = pasteTarget(cells, ranges, active);
+    const { rowModel, columns, spans } = this.host;
+    const changes: CellChange<TRow>[] = [];
+    const rejected: RejectedCell[] = [];
+    let outside = 0;
+    for (let row = rect.top; row <= rect.bottom; row++) {
+      for (let column = rect.left; column <= rect.right; column++) {
+        const text = textAt(row, column);
+        if (text === undefined) continue;
+        if (row >= rowModel.rowCount || column >= columns.leaves.length) {
+          outside++;
+          continue;
+        }
+        if (spans.active) {
+          const span = spans.spanAt(row, column);
+          if (span.row !== row || span.column !== column) continue;
+        }
+        const address = this.host.addressOf({ row, column });
+        if (!address) continue;
+        const { spec, ctx } = this.host.resolveCell(row, column);
+        if (text === ctx.formattedValue) continue;
+        if (!this.canEditCell({ row, column })) {
+          rejected.push({ ...address, text, reason: "readOnly" });
+          continue;
+        }
+        const reading = readCellText(spec, text, ctx);
+        if (!reading.ok) {
+          rejected.push({ ...address, text, reason: "invalid" });
+          continue;
+        }
+        if (Object.is(reading.value, ctx.value)) continue;
+        changes.push({ ...address, row: ctx.row, value: reading.value, previousValue: ctx.value });
+      }
+    }
+    if (changes.length + rejected.length + outside === 0) return { changed: 0, refused: 0 };
+    const bottom = Math.min(rect.bottom, rowModel.rowCount - 1);
+    const right = Math.min(rect.right, columns.leaves.length - 1);
+    this.host.channels.batch(() => {
+      if (bottom > rect.top || right > rect.left) this.host.selectRect({ ...rect, bottom, right });
+      if (rejected.length > 0) this.host.flash({ cells: rejected, kind: "danger" });
+    });
+    onCellsChange(changes, { source: "paste", rejected, outside });
+    return { changed: changes.length, refused: rejected.length + outside };
   }
 
   cancel(): void {

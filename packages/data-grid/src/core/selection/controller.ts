@@ -533,6 +533,12 @@ export class GridSelection<TRow, TNode> {
     return true;
   }
 
+  selectRect(rect: IndexRect): void {
+    const start = this.host.addressOf({ row: rect.top, column: rect.left });
+    const end = this.host.addressOf({ row: rect.bottom, column: rect.right });
+    if (start && end) this.commitRanges([{ start, end }]);
+  }
+
   collapseRanges(): void {
     this.transient = null;
     if (this.committed.value.length > 0) this.commitRanges(NO_RANGES);

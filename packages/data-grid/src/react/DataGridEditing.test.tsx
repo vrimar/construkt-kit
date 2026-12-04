@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
@@ -37,7 +37,10 @@ test("F2 edits a label with its text selected; Enter commits once, Escape commit
   await user.keyboard("Ignored{Escape}");
 
   expect(onCellsChange.mock.calls).toEqual([
-    [[{ rowId: "1", columnId: "label", row: rows[0], value: "Sex", previousValue: "Gender" }]],
+    [
+      [{ rowId: "1", columnId: "label", row: rows[0], value: "Sex", previousValue: "Gender" }],
+      { source: "edit", rejected: [], outside: 0 },
+    ],
   ]);
 });
 
@@ -89,4 +92,44 @@ test("double-clicking a header renames it and leaves the selection as it was", a
 
   expect(changes.at(-1)).toEqual({ kind: "columns", ids: ["b"] });
   expect(onHeaderRename).toHaveBeenCalledWith({ columnId: "a", name: "Weighted base" });
+});
+
+test("a paste on a cell writes the clipboard's HTML table, line breaks and all, and announces what it refused", async () => {
+  const user = userEvent.setup();
+  const onCellsChange = vi.fn();
+  const { container } = render(
+    <DataGrid
+      rows={rows}
+      getRowId={(row) => row.id}
+      columnDefs={[
+        { id: "label", field: "label", rowHeader: true },
+        { id: "note", header: "Note", cell: { editable: true } },
+      ]}
+      onCellsChange={onCellsChange}
+      labels={{ pasted: (changed, refused) => `${changed}/${refused}` }}
+      aria-label="Labels"
+    />,
+  );
+
+  await user.click(screen.getByRole("rowheader", { name: "Gender" }));
+  const data = new Map([
+    ["text/plain", "Sex\tMen\nand women\nArea\tAll"],
+    [
+      "text/html",
+      "<table><tr><td>Sex</td><td>Men<br>\n  and women</td></tr><tr><td>Area</td><td>All</td></tr></table>",
+    ],
+  ]);
+  fireEvent.paste(document.activeElement ?? document.body, {
+    clipboardData: { getData: (type: string) => data.get(type) ?? "" },
+  });
+
+  expect(onCellsChange.mock.calls[0][0].map((change: { value: unknown }) => change.value)).toEqual([
+    "Men\nand women",
+    "All",
+  ]);
+  await vi.waitFor(() =>
+    expect(
+      container.querySelector("[aria-live][aria-atomic=true]")?.textContent?.replace("\u200b", ""),
+    ).toBe("2/2"),
+  );
 });
