@@ -3,6 +3,7 @@ import { useId } from "react";
 import { Box, Divider, HStack, Stack } from "#styled-system/jsx";
 
 import { useIsMobile } from "../../hooks";
+import { FieldContext } from "../../primitives/field";
 import { Button } from "../Buttons";
 import { type ButtonGroupContextProps, ButtonPropsProvider } from "../Buttons/buttonPropsContext";
 import { usePickerPopupContext } from "../popup";
@@ -125,15 +126,17 @@ export const CalendarContent = ({ props }: { props: CalendarProps<CalendarMode> 
                 gap="3"
               >
                 <Parts.TimeLabel id={timeLabelId}>{timeLabel}</Parts.TimeLabel>
-                <TimeField
-                  aria-labelledby={timeLabelId}
-                  size="sm"
-                  value={calendar.time}
-                  hourCycle={hourCycle}
-                  disabled={disabled}
-                  readOnly={readOnly}
-                  onValueChange={(time) => calendar.setTime(time)}
-                />
+                <FieldContext value={null}>
+                  <TimeField
+                    aria-labelledby={timeLabelId}
+                    size="sm"
+                    value={calendar.time}
+                    hourCycle={hourCycle}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    onValueChange={(time) => calendar.setTime(time)}
+                  />
+                </FieldContext>
               </HStack>
             )}
 

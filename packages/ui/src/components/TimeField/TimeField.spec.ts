@@ -48,6 +48,24 @@ storyTest(
 );
 
 storyTest(
+  ["components-datepicker--with-time"],
+  "the Field's label still focuses the trigger after the time field has opened and closed",
+  async ({ gallery, page }) => {
+    const trigger = page.getByRole("button", { name: /^Fieldwork starts/ });
+    await gallery.press(trigger);
+    await expect(page.getByRole("spinbutton", { name: "hour" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("spinbutton", { name: "hour" })).toBeHidden();
+    await trigger.blur();
+
+    await gallery.press(page.getByText("Fieldwork starts", { exact: true }));
+
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+);
+
+storyTest(
   ["components-datepicker--with-time-open"],
   "keeps the time when another day is picked, and the open picker shows both",
   async ({ gallery, page }) => {
