@@ -13,5 +13,6 @@
     "PasswordRulesPopover": "Building block of the ResetPasswordPage stories."
   },
   "data-grid": {},
-  "docs": {}
+  "docs": {},
+  "editors": {}
 }

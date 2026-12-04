@@ -1,0 +1,61 @@
+{
+  "name": "@construkt-kit/editors",
+  "version": "0.1.0",
+  "description": "Code, rich-text and markdown components for Construkt Kit apps, on CodeMirror 6, Tiptap 3 and react-markdown",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vrimar/construkt-kit.git",
+    "directory": "packages/editors"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./preset": {
+      "types": "./dist/preset.d.mts",
+      "default": "./dist/preset.mjs"
+    }
+  },
+  "scripts": {
+    "codegen": "panda codegen --clean",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json",
+    "check:exports": "publint --strict && node ../../scripts/check-attw.mjs && node ../../scripts/check-dist.mjs"
+  },
+  "dependencies": {
+    "@construkt-kit/preset": "workspace:^",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@construkt-kit/config": "workspace:*",
+    "@construkt-kit/story-kit": "workspace:*",
+    "@construkt-kit/ui": "workspace:*",
+    "@pandacss/dev": "^2.5.0",
+    "@pandacss/types": "^2.5.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "lucide-react": "^1.73.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "catalog:",
+    "tsdown": "^0.23.7"
+  },
+  "peerDependencies": {
+    "@construkt-kit/ui": ">=0.18.0",
+    "@pandacss/dev": "^2.3.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

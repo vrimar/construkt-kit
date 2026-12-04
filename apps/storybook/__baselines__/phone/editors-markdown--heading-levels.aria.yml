@@ -1,0 +1,9 @@
+- heading "Summary" [level=2]
+- paragraph: Top-level headings render as h2 here.
+- heading "Detail" [level=3]
+- paragraph: And these as h3.
+- heading "Summary" [level=3]
+- paragraph:
+  - text: By default a
+  - code: "#"
+  - text: heading renders as h3.

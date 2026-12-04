@@ -42,6 +42,7 @@ export default createOxlintConfig({
         "packages/pages/src/**",
         "packages/data-grid/src/**",
         "packages/docs/src/**",
+        "packages/editors/src/**",
       ],
       jsPlugins: ["./packages/ui/oxlint-panda.mjs"],
       rules: {
@@ -53,7 +54,7 @@ export default createOxlintConfig({
       },
     },
     {
-      files: ["packages/data-grid/src/**", "packages/docs/src/**"],
+      files: ["packages/data-grid/src/**", "packages/docs/src/**", "packages/editors/src/**"],
       rules: {
         "construkt/no-literal-style-props": "error",
         "no-restricted-imports": ["error", { patterns: [PANDA_RUNTIME_IMPORTS, ARK_IMPORTS] }],
@@ -77,6 +78,32 @@ export default createOxlintConfig({
                   "**/styled-system/**",
                 ],
                 message: "The grid core is framework-free: no React, ui or Panda imports.",
+              },
+              ARK_IMPORTS,
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ["packages/editors/src/core/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: [
+                  "react",
+                  "react/*",
+                  "react-dom",
+                  "react-dom/*",
+                  "@construkt-kit/ui",
+                  "@construkt-kit/ui/*",
+                  "**/styled-system/**",
+                ],
+                message:
+                  "The editors core is framework-free, so the preset and Node tests can load it: no React, ui or Panda imports.",
               },
               ARK_IMPORTS,
             ],

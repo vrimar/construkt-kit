@@ -2831,6 +2831,36 @@ export const stories = {
     title: "Docs/NavTree",
     tags: [],
   },
+  "editors-markdown--agent-reply": {
+    file: "packages/editors/src/react/Markdown.stories.tsx",
+    exportName: "AgentReply",
+    title: "Editors/Markdown",
+    tags: [],
+  },
+  "editors-markdown--heading-levels": {
+    file: "packages/editors/src/react/Markdown.stories.tsx",
+    exportName: "HeadingLevels",
+    title: "Editors/Markdown",
+    tags: [],
+  },
+  "editors-markdown--in-chat-message": {
+    file: "packages/editors/src/react/Markdown.stories.tsx",
+    exportName: "InChatMessage",
+    title: "Editors/Markdown",
+    tags: [],
+  },
+  "editors-markdown--tables-and-tasks": {
+    file: "packages/editors/src/react/Markdown.stories.tsx",
+    exportName: "TablesAndTasks",
+    title: "Editors/Markdown",
+    tags: [],
+  },
+  "editors-markdown--untrusted-input": {
+    file: "packages/editors/src/react/Markdown.stories.tsx",
+    exportName: "UntrustedInput",
+    title: "Editors/Markdown",
+    tags: [],
+  },
   "foundations-chart-palette--resolved": {
     file: "packages/ui/src/foundations/ChartPalette.stories.tsx",
     exportName: "Resolved",

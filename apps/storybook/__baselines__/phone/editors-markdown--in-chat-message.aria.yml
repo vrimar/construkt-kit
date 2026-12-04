@@ -1,0 +1,8 @@
+- log:
+  - text: Which brands moved most since wave 1? Assistant
+  - paragraph:
+    - strong: Nordlicht
+    - text: gained 6 points of awareness, the most of any brand.
+  - list:
+    - listitem: Vela fell 4 points
+    - listitem: The rest moved less than 2

@@ -1,0 +1,7 @@
+- paragraph: "Raw HTML shows as typed: <b onclick=\"steal()\">bold?</b>"
+- paragraph: <script>alert("no")</script>
+- paragraph:
+  - text: "An image only links to its source:"
+  - link "Wave 2 chart":
+    - /url: https://example.com/chart.png
+- paragraph: A script link keeps its text and loses its target.

@@ -1,0 +1,28 @@
+- table:
+  - rowgroup:
+    - row "Wave Completes Median length":
+      - columnheader "Wave"
+      - columnheader "Completes"
+      - columnheader "Median length"
+  - rowgroup:
+    - row /1 \d+,\d+ \d+ min/:
+      - cell "1"
+      - cell /\d+,\d+/
+      - cell /\d+ min/
+    - row /2 \d+ \d+ min/:
+      - cell "2"
+      - cell /\d+/
+      - cell /\d+ min/
+- list:
+  - listitem:
+    - checkbox "Translate the screener" [checked] [disabled]
+    - text: Translate the screener
+  - listitem:
+    - checkbox "Approve the German version" [disabled]
+    - text: Approve the German version
+- paragraph:
+  - deletion: Field on Monday
+  - text: Field on Tuesday, details at
+  - link "https://example.com/schedule":
+    - /url: https://example.com/schedule
+  - text: .

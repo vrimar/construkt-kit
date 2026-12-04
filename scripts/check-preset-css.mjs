@@ -15,6 +15,7 @@ import { repoRoot, reportProblems } from "./lib.mjs";
 const pandaCwd = path.join(repoRoot, "packages/ui");
 const dataGridPreset = path.join(repoRoot, "packages/data-grid/src/preset/index.ts");
 const docsPreset = path.join(repoRoot, "packages/docs/src/preset/index.ts");
+const editorsPreset = path.join(repoRoot, "packages/editors/src/preset/index.ts");
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "preset-css-"));
 const configPath = path.join(pandaCwd, "panda.check.ts");
@@ -26,10 +27,11 @@ fs.writeFileSync(
 import { defineConfig } from "@pandacss/dev";
 import { dataGridPreset } from ${JSON.stringify(dataGridPreset)};
 import { docsPreset } from ${JSON.stringify(docsPreset)};
+import { editorsPreset } from ${JSON.stringify(editorsPreset)};
 
 export default defineConfig({
   preflight: false,
-  presets: ["@pandacss/preset-base", construktKitPreset, dataGridPreset, docsPreset],
+  presets: ["@pandacss/preset-base", construktKitPreset, dataGridPreset, docsPreset, editorsPreset],
   outdir: ${JSON.stringify(path.join(tmpDir, "styled-system"))},
   staticCss: { recipes: "*" },
 });

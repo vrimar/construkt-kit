@@ -1,0 +1,32 @@
+- heading "Wave 2 is ready to field" [level=4]
+- paragraph:
+  - text: I checked the questionnaire against last wave's and found
+  - strong: three changes
+  - text: "worth a look:"
+- list:
+  - listitem:
+    - emphasis: Q4
+    - text: now asks about the past
+    - strong: three
+    - text: months, not six.
+  - listitem:
+    - text: The brand list adds
+    - code: Nordlicht
+    - text: and drops
+    - code: Vela
+    - text: .
+  - listitem: Routing after Q7 skips the usage block for lapsed buyers.
+- blockquote:
+  - paragraph: Trend tables for Q4 won't line up with wave 1.
+- paragraph:
+  - text: Read
+  - link "the fielding guide":
+    - /url: https://example.com/guide
+  - text: before you launch.
+- heading "What I left alone" [level=5]
+- list:
+  - listitem: /Quotas, which still sum to \d+,\d+/
+  - listitem: The screener
+- code: "@q4 in [1, 2] and not asked(@q7)"
+- separator
+- paragraph: Ask me to draft the change note.
