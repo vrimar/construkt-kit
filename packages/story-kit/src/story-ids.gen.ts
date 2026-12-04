@@ -407,6 +407,24 @@ export const stories = {
     title: "Components/Carousel",
     tags: [],
   },
+  "components-cell-marks--bars": {
+    file: "packages/ui/src/components/CellMarks/CellMarks.stories.tsx",
+    exportName: "Bars",
+    title: "Components/Cell marks",
+    tags: [],
+  },
+  "components-cell-marks--crosstab": {
+    file: "packages/ui/src/components/CellMarks/CellMarks.stories.tsx",
+    exportName: "Crosstab",
+    title: "Components/Cell marks",
+    tags: [],
+  },
+  "components-cell-marks--palettes": {
+    file: "packages/ui/src/components/CellMarks/CellMarks.stories.tsx",
+    exportName: "Palettes",
+    title: "Components/Cell marks",
+    tags: [],
+  },
   "components-chat--conversation": {
     file: "packages/ui/src/components/Chat/Chat.stories.tsx",
     exportName: "Conversation",
@@ -2564,6 +2582,12 @@ export const stories = {
   "data-datagrid--basic": {
     file: "packages/data-grid/src/react/DataGrid.stories.tsx",
     exportName: "Basic",
+    title: "Data/DataGrid",
+    tags: [],
+  },
+  "data-datagrid--cell-marks": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "CellMarks",
     title: "Data/DataGrid",
     tags: [],
   },

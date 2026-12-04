@@ -1,0 +1,34 @@
+- grid "Brand awareness":
+  - rowgroup:
+    - row "Brand Men (A) Women (B) Index Share":
+      - columnheader "Brand"
+      - columnheader "Men (A)"
+      - columnheader "Women (B)"
+      - columnheader "Index"
+      - columnheader "Share"
+  - rowgroup:
+    - row /Northwind \d+% significantly different from B \d+% \d+ \d+%/:
+      - rowheader "Northwind"
+      - gridcell /\d+% significantly different from B/
+      - gridcell /\d+%/
+      - gridcell /\d+/
+      - gridcell /\d+%/
+    - row /Contoso \d+% \d+% \d+ \d+%/:
+      - rowheader "Contoso"
+      - gridcell /\d+%/
+      - gridcell /\d+%/
+      - gridcell /\d+/
+      - gridcell /\d+%/
+    - row /Fabrikam \d+% \d+% \d+ \d+%/:
+      - rowheader "Fabrikam"
+      - gridcell /\d+%/
+      - gridcell /\d+%/
+      - gridcell /\d+/
+      - gridcell /\d+%/
+    - row /Tailspin 9% \d+% significantly different from A \d+ 9%/:
+      - rowheader "Tailspin"
+      - gridcell "9%"
+      - gridcell /\d+% significantly different from A/
+      - gridcell /\d+/
+      - gridcell "9%"
+- status

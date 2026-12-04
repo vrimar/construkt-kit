@@ -16,6 +16,13 @@
 
 **Data marks:** `Sparkline` (`line`, `area` or `bar`; named by `label` plus a summary of first, last, low and high, with the last value marked in `chart.emphasis`), `Meter` (an amount against a target such as a quota: `role="meter"`, `met` and `over` states that switch the fill to `success` and `warning`, and a target mark when `max` leaves headroom)
 
+**Cell marks** (inside `DataTable` and `Table` cells and a DataGrid column's `cell.render`): `CellHeat` (a tile shaded by
+value on `chart.sequential` or, with `palette="diverging"` and a `midpoint`, `chart.diverging`, its text in the step's
+`.fg`), `CellBar` (a bar sized to `value` within `min`–`max`, from zero, beside its label), `SignificanceLetters` (the
+letters of the columns a value differs from, read out as words; the slot keeps `--significance-w` when empty so values
+line up). `heatStep` and `heatColors` give the step and its colours, such as for DataGrid's `getCell` style to shade a
+whole cell.
+
 **Feedback:** `Alert`, `LoadingOverlay`, `Toaster` / `toaster` (`placement` stacks toasts at the `top` or `bottom` of the viewport, centred or at `-start` or `-end`; a bottom placement keeps them off controls along the top), `Progress`, `Skeleton`, `Spinner` (`variant="dots"` for a typing indicator)
 
 **Overlay / Dialog:** `Dialog`, `SubmitDialog`, `DeleteDialog`, `CommandPalette`, `Drawer`, `Sheet`, `Popover`, `ConfirmPopover`, `PromptPopover`, `Tooltip`, `ToggleTip`, `InfoTip`, `HoverCard`

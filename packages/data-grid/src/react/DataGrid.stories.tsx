@@ -1,5 +1,16 @@
 import preview from "@construkt-kit/story-kit/preview";
-import { Badge, Box, Button, HStack, Text, type TextProps } from "@construkt-kit/ui";
+import {
+  Badge,
+  Box,
+  Button,
+  CellBar,
+  CellHeat,
+  HStack,
+  SignificanceLetters,
+  Text,
+  type TextProps,
+  heatColors,
+} from "@construkt-kit/ui";
 import { useMemo, useRef, useState } from "react";
 
 import { type FixtureRow, createFixture, moveIds } from "../../test/fixture";
@@ -991,5 +1002,97 @@ export const CellTooltips = meta.story({
         height="280px"
       />
     </Box>
+  ),
+});
+
+interface Awareness {
+  brand: string;
+  men: number;
+  women: number;
+  index: number;
+  share: number;
+  letters: string;
+}
+
+const AWARENESS: Awareness[] = [
+  { brand: "Northwind", men: 0.78, women: 0.64, index: 124, share: 38, letters: "B" },
+  { brand: "Contoso", men: 0.44, women: 0.52, index: 96, share: 27, letters: "" },
+  { brand: "Fabrikam", men: 0.31, women: 0.35, index: 88, share: 21, letters: "" },
+  { brand: "Tailspin", men: 0.09, women: 0.15, index: 61, share: 9, letters: "A" },
+];
+
+const percent = new Intl.NumberFormat("en-US", { style: "percent" });
+
+const awarenessColumns: ColumnDef<Awareness>[] = [
+  { id: "brand", header: "Brand", field: "brand", width: 140, rowHeader: true },
+  {
+    id: "men",
+    header: "Men (A)",
+    field: "men",
+    width: 120,
+    cell: {
+      render: ({ row }) => (
+        <CellHeat value={row.men}>
+          {percent.format(row.men)}
+          <SignificanceLetters letters={row.letters.includes("B") ? "B" : ""} />
+        </CellHeat>
+      ),
+    },
+  },
+  {
+    id: "women",
+    header: "Women (B)",
+    field: "women",
+    width: 120,
+    cell: {
+      render: ({ row }) => (
+        <CellHeat value={row.women}>
+          {percent.format(row.women)}
+          <SignificanceLetters letters={row.letters.includes("A") ? "A" : ""} />
+        </CellHeat>
+      ),
+    },
+  },
+  { id: "index", header: "Index", field: "index", width: 100, align: "end" },
+  {
+    id: "share",
+    header: "Share",
+    field: "share",
+    width: 180,
+    cell: {
+      render: ({ row }) => (
+        <CellBar
+          value={row.share}
+          max={50}
+        >
+          {row.share}%
+        </CellBar>
+      ),
+    },
+  },
+];
+
+const indexShade = ({ columnId, value }: { columnId: string; value: unknown }) =>
+  columnId === "index"
+    ? {
+        style: heatColors(value as number, {
+          palette: "diverging",
+          min: 50,
+          max: 150,
+          midpoint: 100,
+        }),
+      }
+    : undefined;
+
+export const CellMarks = meta.story({
+  render: () => (
+    <DataGrid
+      rows={AWARENESS}
+      getRowId={(row) => row.brand}
+      columnDefs={awarenessColumns}
+      getCell={indexShade}
+      aria-label="Brand awareness"
+      height="240px"
+    />
   ),
 });

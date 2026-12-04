@@ -7,6 +7,7 @@ export * from "./Breadcrumb";
 export * from "./Buttons";
 export * from "./Card";
 export * from "./Carousel";
+export * from "./CellMarks";
 export * from "./Chat";
 export * from "./Checkbox";
 export * from "./CheckboxCard";

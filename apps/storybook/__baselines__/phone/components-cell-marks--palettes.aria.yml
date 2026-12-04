@@ -1,0 +1,31 @@
+- region "Heat steps":
+  - table:
+    - rowgroup:
+      - row "Palette 1 2 3 4 5 6 7":
+        - columnheader "Palette"
+        - columnheader "1"
+        - columnheader "2"
+        - columnheader "3"
+        - columnheader "4"
+        - columnheader "5"
+        - columnheader "6"
+        - columnheader "7"
+    - rowgroup:
+      - row /Sequential 7% significantly different from A and B \d+% \d+% \d+% significantly different from A and B \d+% \d+% \d+% significantly different from A and B/:
+        - cell "Sequential"
+        - cell "7% significantly different from A and B"
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+% significantly different from A and B/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+% significantly different from A and B/
+      - row /Diverging -1 -\d+\.\d+ -\d+\.\d+ 0 \+\d+\.\d+ \+\d+\.\d+ \+1/:
+        - cell "Diverging"
+        - cell "-1"
+        - cell /-\d+\.\d+/
+        - cell /-\d+\.\d+/
+        - cell "0"
+        - cell /\+\d+\.\d+/
+        - cell /\+\d+\.\d+/
+        - cell "+1"

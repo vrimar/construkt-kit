@@ -1,0 +1,69 @@
+- table:
+  - rowgroup:
+    - row /Brand Total Men \(A\) Women \(B\) \d+–\d+ \(C\) \d+\+ \(D\)/:
+      - columnheader "Brand":
+        - paragraph: Brand
+        - button "Sort by Brand"
+      - columnheader "Total":
+        - paragraph: Total
+        - button "Sort by Total"
+      - columnheader "Men (A)":
+        - paragraph: Men (A)
+        - button "Sort by Men (A)"
+      - columnheader "Women (B)":
+        - paragraph: Women (B)
+        - button "Sort by Women (B)"
+      - columnheader /\d+–\d+ \(C\)/:
+        - paragraph: /\d+–\d+ \(C\)/
+        - button /Sort by \d+–\d+ \(C\)/
+      - columnheader /\d+\+ \(D\)/:
+        - paragraph: /\d+\+ \(D\)/
+        - button /Sort by \d+\+ \(D\)/
+    - row:
+      - cell:
+        - textbox "Filter by Brand"
+      - cell:
+        - textbox "Filter by Total"
+      - cell:
+        - textbox "Filter by Men (A)"
+      - cell:
+        - textbox "Filter by Women (B)"
+      - cell:
+        - textbox /Filter by \d+–\d+ \(C\)/
+      - cell:
+        - textbox /Filter by \d+\+ \(D\)/
+  - rowgroup:
+    - row /Northwind \d+% \d+% significantly different from B \d+% \d+% \d+% significantly different from C/:
+      - cell "Northwind"
+      - cell /\d+%/
+      - cell /\d+% significantly different from B/
+      - cell /\d+%/
+      - cell /\d+%/
+      - cell /\d+% significantly different from C/
+    - row /Contoso \d+% \d+% \d+% \d+% significantly different from D \d+%/:
+      - cell "Contoso"
+      - cell /\d+%/
+      - cell /\d+%/
+      - cell /\d+%/
+      - cell /\d+% significantly different from D/
+      - cell /\d+%/
+    - row /Fabrikam \d+% \d+% \d+% \d+% \d+%/:
+      - cell "Fabrikam"
+      - cell /\d+%/
+      - cell /\d+%/
+      - cell /\d+%/
+      - cell /\d+%/
+      - cell /\d+%/
+    - row /Tailspin \d+% 9% \d+% significantly different from A \d+% significantly different from D 5%/:
+      - cell "Tailspin"
+      - cell /\d+%/
+      - cell "9%"
+      - cell /\d+% significantly different from A/
+      - cell /\d+% significantly different from D/
+      - cell "5%"
+- paragraph: 4 Items
+- paragraph: Page 1 out of 1
+- button "First page" [disabled]
+- button "Previous page" [disabled]
+- button "Next page" [disabled]
+- button "Last page" [disabled]

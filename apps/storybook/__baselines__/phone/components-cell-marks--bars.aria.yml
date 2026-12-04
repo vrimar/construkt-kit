@@ -1,0 +1,46 @@
+- table:
+  - rowgroup:
+    - row "Brand Share Net score":
+      - columnheader "Brand":
+        - paragraph: Brand
+        - button "Sort by Brand"
+      - columnheader "Share":
+        - paragraph: Share
+        - button "Sort by Share"
+      - columnheader "Net score":
+        - paragraph: Net score
+        - button "Sort by Net score"
+    - row:
+      - cell:
+        - textbox "Filter by Brand"
+      - cell:
+        - textbox "Filter by Share"
+      - cell:
+        - textbox "Filter by Net score"
+  - rowgroup:
+    - row /Northwind \d+% \+\d+/:
+      - cell "Northwind"
+      - cell /\d+%/
+      - cell /\+\d+/
+    - row /Contoso \d+% \+\d+/:
+      - cell "Contoso"
+      - cell /\d+%/
+      - cell /\+\d+/
+    - row /Fabrikam \d+% -8/:
+      - cell "Fabrikam"
+      - cell /\d+%/
+      - cell "-8"
+    - row /Tailspin 9% -\d+/:
+      - cell "Tailspin"
+      - cell "9%"
+      - cell /-\d+/
+    - row "Other 5% 0":
+      - cell "Other"
+      - cell "5%"
+      - cell "0"
+- paragraph: 5 Items
+- paragraph: Page 1 out of 1
+- button "First page" [disabled]
+- button "Previous page" [disabled]
+- button "Next page" [disabled]
+- button "Last page" [disabled]

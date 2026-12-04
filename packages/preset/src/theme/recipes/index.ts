@@ -8,6 +8,7 @@ import { breadcrumb } from "./breadcrumb";
 import { button } from "./button";
 import { card } from "./card";
 import { carousel } from "./carousel";
+import { cellBar, cellHeat, significanceLetters } from "./cell-marks";
 import { chat } from "./chat";
 import { checkbox } from "./checkbox";
 import { checkboxCard } from "./checkbox-card";
@@ -76,6 +77,7 @@ export const recipes = {
   absoluteCenter,
   badge,
   button,
+  cellHeat,
   code,
   group,
   heading,
@@ -98,6 +100,7 @@ export const slotRecipes = {
   breadcrumb,
   card,
   carousel,
+  cellBar,
   chat,
   checkbox,
   checkboxCard,
@@ -134,6 +137,7 @@ export const slotRecipes = {
   ratingGroup,
   scrollArea,
   segmentGroup,
+  significanceLetters,
   slider,
   sortable,
   sparkline,

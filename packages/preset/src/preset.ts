@@ -10,6 +10,7 @@ import { keyframes } from "./theme/keyframes";
 import { layerStyles, surfaceGlobalVars } from "./theme/layer-styles";
 import { recipes, slotRecipes } from "./theme/recipes";
 import { carouselGlobalVars } from "./theme/recipes/carousel";
+import { cellMarkGlobalVars } from "./theme/recipes/cell-marks";
 import { collapsibleGlobalVars } from "./theme/recipes/collapsible";
 import { colorPickerGlobalVars } from "./theme/recipes/color-picker";
 import { controlGlobalVars } from "./theme/recipes/control-size";
@@ -63,6 +64,7 @@ export function createConstruktKitPreset(options: ConstruktKitPresetOptions = {}
     globalVars: {
       ...scrollAreaGlobalVars,
       ...carouselGlobalVars,
+      ...cellMarkGlobalVars,
       ...collapsibleGlobalVars,
       ...colorPickerGlobalVars,
       ...controlGlobalVars,
