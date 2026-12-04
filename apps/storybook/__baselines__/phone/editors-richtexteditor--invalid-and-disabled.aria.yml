@@ -1,0 +1,24 @@
+- text: Intro
+- toolbar "Formatting":
+  - button "Bold"
+  - button "Italic"
+  - button "Link"
+  - separator
+  - button "Insert placeholder"
+- textbox "Intro" [invalid]:
+  - paragraph:
+    - text: Hallo
+    - strong: First name
+    - text: "!"
+- text: "The German text is missing {brand}. Outro"
+- toolbar "Formatting":
+  - button "Bold" [disabled]
+  - button "Italic" [disabled]
+  - button "Link" [disabled]
+  - separator
+  - button "Insert placeholder" [disabled]
+- textbox "Outro" [disabled]:
+  - paragraph:
+    - text: Thanks,
+    - emphasis: First name
+    - text: .

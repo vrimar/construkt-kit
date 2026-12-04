@@ -38,6 +38,8 @@ const IGNORE_UNIMPORTED = {
   "apps/storybook": ["@construkt-kit/pages", "@construkt-kit/ui"],
   // Vite resolves the preset's @font-face url("inter-ui/…") from story-kit's storybook.css.
   "packages/story-kit": ["inter-ui"],
+  // @tiptap/core and @tiptap/react peer-depend on it; declaring it installs the one copy both use.
+  "packages/editors": ["@tiptap/pm"],
 };
 
 function walk(dir, out = []) {

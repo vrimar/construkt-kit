@@ -1,0 +1,7 @@
+- text: Closing message
+- toolbar "Formatting":
+  - button "Bold"
+  - button "Italic"
+  - button "Link"
+- textbox "Closing message":
+  - paragraph: Thank the respondent for their time

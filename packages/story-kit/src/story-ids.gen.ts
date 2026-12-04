@@ -2891,6 +2891,30 @@ export const stories = {
     title: "Editors/Markdown",
     tags: [],
   },
+  "editors-richtexteditor--empty": {
+    file: "packages/editors/src/react/RichTextEditor.stories.tsx",
+    exportName: "Empty",
+    title: "Editors/RichTextEditor",
+    tags: [],
+  },
+  "editors-richtexteditor--invalid-and-disabled": {
+    file: "packages/editors/src/react/RichTextEditor.stories.tsx",
+    exportName: "InvalidAndDisabled",
+    title: "Editors/RichTextEditor",
+    tags: [],
+  },
+  "editors-richtexteditor--question-text": {
+    file: "packages/editors/src/react/RichTextEditor.stories.tsx",
+    exportName: "QuestionText",
+    title: "Editors/RichTextEditor",
+    tags: [],
+  },
+  "editors-richtexteditor--translation": {
+    file: "packages/editors/src/react/RichTextEditor.stories.tsx",
+    exportName: "Translation",
+    title: "Editors/RichTextEditor",
+    tags: [],
+  },
   "foundations-chart-palette--resolved": {
     file: "packages/ui/src/foundations/ChartPalette.stories.tsx",
     exportName: "Resolved",

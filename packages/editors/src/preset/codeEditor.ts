@@ -1,15 +1,7 @@
 import { defineRecipe } from "@pandacss/dev";
-import type { RecipeConfig, SystemStyleObject } from "@pandacss/types";
+import type { RecipeConfig } from "@pandacss/types";
 
-const INPUT_FONT = "max(var(--control-input-font-min, 0px), {fontSizes.sm})";
-
-const focusWithinRing: SystemStyleObject = {
-  focusVisibleRing: "none",
-  _focusWithin: {
-    borderColor: "var(--focus-ring-color)",
-    boxShadow: "inset 0 0 0 1px var(--focus-ring-color)",
-  },
-};
+import { editorFrame } from "./frame";
 
 /**
  * The frame around a CodeMirror editor, drawn like the kit's inputs. CodeMirror's own styles sit
@@ -48,21 +40,9 @@ export const codeEditor: RecipeConfig = defineRecipe({
     "--code-editor-punctuation": "colors.fg.muted",
     "--code-editor-px": "var(--control-base-px, {spacing.3})",
     "--code-editor-py": "var(--control-base-py, 0.4375rem)",
-    position: "relative",
-    display: "flex",
-    width: "100%",
-    minWidth: "0",
-    borderRadius: "md",
-    borderWidth: "1px",
-    borderColor: "border.control",
+    ...editorFrame,
     fontFamily: "mono",
-    fontSize: INPUT_FONT,
     lineHeight: "1.5",
-    textAlign: "start",
-    transition: "colors",
-    ...focusWithinRing,
-    _invalid: { focusRingColor: "border.error", borderColor: "border.error" },
-    _disabled: { layerStyle: "disabled" },
     "& .cm-editor": { flex: "1", minWidth: "0" },
   },
   variants: {

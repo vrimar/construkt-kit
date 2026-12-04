@@ -1,7 +1,7 @@
 # @construkt-kit/editors
 
-Text components for Construkt Kit apps that need more than an input: `CodeEditor` on CodeMirror 6, and `Markdown`, a
-safe renderer for text people or agents wrote. They live outside `@construkt-kit/ui` so its consumers don't install the
+Text components for Construkt Kit apps that need more than an input: `CodeEditor` on CodeMirror 6, `RichTextEditor` on
+Tiptap 3, and `Markdown`, a safe renderer for text people or agents wrote. They live outside `@construkt-kit/ui` so its consumers don't install the
 parsers and editors these depend on.
 
 ## Setup
@@ -18,7 +18,7 @@ export default defineConfig({ designSystem: "@construkt-kit/ui", presets: [edito
 ```
 
 The preset carries the prose rules for `[data-editors-prose]`, built on the preset's `proseStyles()`, and the
-`codeEditor` recipe. An app that sets its own `staticCss` must list `codeEditor` in it.
+`codeEditor` and `richTextEditor` recipes. An app that sets its own `staticCss` must list both in it.
 
 `@codemirror/state`, `view`, `language`, `autocomplete`, `lint` and `@lezer/highlight` are peer dependencies: a
 language or completion source the app builds must share their one copy with the editor, since CodeMirror tells its
@@ -78,6 +78,63 @@ component or memoise them, or the editor reconfigures on every render.
 - **Theme.** CodeMirror's styles sit outside Panda's cascade layers, so the recipe sets `--code-editor-*` variables
   from the kit's tokens and the editor's theme reads them. Highlighting, selection, completions and diagnostics
   follow dark mode and `colorPalette`
+
+## RichTextEditor
+
+```tsx
+import { RichTextEditor } from "@construkt-kit/editors";
+
+const placeholders = [{ name: "first_name", label: "First name" }];
+
+<Field label="Question text">
+  <RichTextEditor
+    value={text}
+    onValueChange={setText}
+    placeholders={placeholders}
+  />
+</Field>;
+```
+
+| Prop                                          | Does                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `value`, `defaultValue`, `onValueChange`      | The text as the stored Markdown subset, controlled or not; edits report the new text |
+| `placeholders`                                | `{ name, label? }`: what the toolbar's menu inserts, and the label each token shows  |
+| `placeholder`                                 | Hint while empty                                                                     |
+| `disabled`, `readOnly`, `invalid`, `required` | As on an input; `readOnly` hides the toolbar. Inside a `Field` its own win           |
+| `minRows`, `maxRows`                          | Height when empty and before it scrolls. Default 3 and 12                            |
+| `labels`                                      | The toolbar's text, for other languages                                              |
+
+### The stored format
+
+The editor reads and writes a subset of CommonMark, and holds nothing else:
+
+- `**bold**`, `*italic*` and `[links](https://example.com)` whose target is `http`, `https`, `mailto`, `tel` or
+  relative
+- `{name}` placeholders, where a name is a letter, digit or `_`, then letters, digits, `_`, `.` or `-`. `\{name}` is
+  literal text
+- Paragraphs, split by a blank line, and line breaks, written as `\` at the end of a line
+
+Reading keeps only the text of anything else: headings, lists, quotes, code, tables, strikethrough, raw HTML, and the
+alt text of images. A link with an unsafe target keeps its text. Writing escapes whatever would read as other syntax
+(`\*`, `\#`, `https\://` so GitHub's autolinks don't apply) and, where CommonMark's emphasis rules leave no other
+way, writes a neighbouring character as a reference such as `&#x61;`. Empty paragraphs and whitespace at a paragraph's or a
+line's edges don't survive, and whitespace at a mark's edge moves outside it. Whatever it writes reads back as the same
+document.
+
+The `Markdown` component renders this text the same way, with placeholders as typed: substitute their values first.
+
+### Editing
+
+- **Placeholders** are tokens: the caret steps over one, Backspace deletes it whole, and nobody can type inside it, so
+  translating the text can't break it. Typing or pasting `{name}` makes one, and the toolbar's menu inserts the ones
+  `placeholders` lists. A token shows its label, or `{name}` without one
+- **Keyboard.** Mod+B and Mod+I toggle bold and italic, Mod+Z and Shift+Mod+Z undo and redo, Enter starts a paragraph
+  and Shift+Enter a line. The toolbar is one Tab stop whose arrow keys move between its buttons, and Tab leaves the
+  text
+- **Links.** The Link button asks for the target and links the selection, or inserts the target as a link where
+  nothing is selected. A typed or pasted URL becomes a link
+- **Field.** Inside a `Field` the editor takes its label, helper and error text and states; pressing the label
+  focuses it
 
 ## Markdown
 

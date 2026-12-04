@@ -1,0 +1,27 @@
+- text: English source
+- textbox "English source":
+  - paragraph:
+    - text: Hi
+    - strong: First name
+    - text: ", how likely are you to recommend"
+    - emphasis: Brand
+    - text: to a friend?
+  - paragraph:
+    - text: Read our
+    - link "privacy notice":
+      - /url: https://example.com/privacy
+    - text: first.
+- text: German translation
+- toolbar "Formatting":
+  - button "Bold"
+  - button "Italic"
+  - button "Link"
+  - separator
+  - button "Insert placeholder"
+- textbox "German translation":
+  - paragraph:
+    - text: Hallo
+    - strong: First name
+    - text: ", wie wahrscheinlich ist es, dass Sie"
+    - emphasis: Brand
+    - text: weiterempfehlen?

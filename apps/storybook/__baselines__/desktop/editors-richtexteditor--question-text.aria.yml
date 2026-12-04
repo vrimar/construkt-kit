@@ -1,0 +1,21 @@
+- text: Question text
+- toolbar "Formatting":
+  - button "Bold"
+  - button "Italic"
+  - button "Link"
+  - separator
+  - button "Insert placeholder"
+- textbox "Question text":
+  - paragraph:
+    - text: Hi
+    - strong: First name
+    - text: ", how likely are you to recommend"
+    - emphasis: Brand
+    - text: to a friend?
+  - paragraph:
+    - text: Read our
+    - link "privacy notice":
+      - /url: https://example.com/privacy
+    - text: first.
+- text: Bold, italic, links and placeholders carry over to every language.
+- button "Save"
