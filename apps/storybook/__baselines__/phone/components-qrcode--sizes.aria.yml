@@ -1,0 +1,18 @@
+- table:
+  - rowgroup:
+    - row "Size Preview":
+      - columnheader "Size"
+      - columnheader "Preview"
+  - rowgroup:
+    - row "sm QR code, sm":
+      - cell "sm"
+      - cell "QR code, sm":
+        - img "QR code, sm"
+    - row "md QR code, md":
+      - cell "md"
+      - cell "QR code, md":
+        - img "QR code, md"
+    - row "lg QR code, lg":
+      - cell "lg"
+      - cell "QR code, lg":
+        - img "QR code, lg"

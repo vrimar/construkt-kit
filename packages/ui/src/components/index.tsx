@@ -60,6 +60,7 @@ export * from "./Pagination";
 export * from "./PinInput";
 export * from "./Popover";
 export * from "./Progress";
+export * from "./QrCode";
 export * from "./Radio";
 export * from "./RadioCard";
 export * from "./RatingGroup";

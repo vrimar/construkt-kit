@@ -47,6 +47,7 @@ import { pagination } from "./pagination";
 import { pinInput } from "./pin-input";
 import { popover } from "./popover";
 import { progress } from "./progress";
+import { qrCode } from "./qr-code";
 import { radioCardGroup } from "./radio-card-group";
 import { radioGroup } from "./radio-group";
 import { ratingGroup } from "./rating-group";
@@ -132,6 +133,7 @@ export const slotRecipes = {
   pinInput,
   popover,
   progress,
+  qrCode,
   radioCardGroup,
   radioGroup,
   ratingGroup,

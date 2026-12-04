@@ -46,6 +46,8 @@ cards moved across lists; `getExternalData` also hands native data to `dataTrans
 
 **Navigation & Text:** `Link`, `Tabs`, `Accordion`, `Breadcrumb`, `Menu`, `NavRail`, `Text`, `Heading`, `Span`, `SearchHighlight`, `useHighlight`
 
+**QR codes:** `QrCode` — `Root` (`value`, `label`, `logo`, `level`, `quietZone`), `Image`, `DownloadTrigger` (`format="png" | "svg"`, `fileName`, `pixels`); drawn as SVG by `qrcode.react`, black on white in both modes, logo inlined into downloads (fetched, so another origin must allow CORS)
+
 **Misc:** `ActionBar`, `Clipboard`, `Collapsible`, `Icon`, `NumberFilter`, `formatNumberFilter`, `Pagination`, `Portal`, `RatingGroup`, `ScrollArea`, `SegmentGroup`, `Splitter`, `ThemeToggle`, `ToggleGroup`, `Toolbar`, `formatShortcut`, `matchesShortcut`, `isComposingEvent`, `isEditableTarget`, `isWithinNestedControl`
 
 **Chat:** `Chat` — `Message`, `Citation`, `ActionLine`, `TypingIndicator`, `Suggestions`, `Suggestion`, `Composer`; callback-driven, no data fetching. Render `TypingIndicator` inside the message list's `role="log"`: screen readers don't reliably announce a live region that mounts with its text, and the log announces it as new content

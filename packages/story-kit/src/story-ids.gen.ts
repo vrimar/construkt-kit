@@ -1703,6 +1703,24 @@ export const stories = {
     title: "Components/Progress",
     tags: [],
   },
+  "components-qrcode--default": {
+    file: "packages/ui/src/components/QrCode/QrCode.stories.tsx",
+    exportName: "Default",
+    title: "Components/QrCode",
+    tags: [],
+  },
+  "components-qrcode--sizes": {
+    file: "packages/ui/src/components/QrCode/QrCode.stories.tsx",
+    exportName: "Sizes",
+    title: "Components/QrCode",
+    tags: [],
+  },
+  "components-qrcode--with-logo": {
+    file: "packages/ui/src/components/QrCode/QrCode.stories.tsx",
+    exportName: "WithLogo",
+    title: "Components/QrCode",
+    tags: [],
+  },
   "components-radio--default": {
     file: "packages/ui/src/components/Radio/Radio.stories.tsx",
     exportName: "Default",
