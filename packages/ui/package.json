@@ -20,6 +20,9 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "type": "module",
+  "sideEffects": [
+    "./dist/vendor/@atlaskit/pragmatic-drag-and-drop/**"
+  ],
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "imports": {
@@ -84,10 +87,10 @@
   },
   "scripts": {
     "codegen": "panda codegen --clean",
-    "build": "tsdown && panda lib -o . --files \"./dist/*.mjs\"",
+    "build": "tsdown && panda lib -o . --files \"./dist/**/*.mjs\"",
     "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit --project bundle",
     "test:browser": "vitest run --project browser --project touch",
     "check:exports": "publint --strict && node ../../scripts/check-attw.mjs && node ../../scripts/check-dist.mjs"
   },
@@ -125,6 +128,7 @@
     "react-dom": "^19.3.1",
     "storybook": "catalog:",
     "tsdown": "^0.23.7",
+    "vite": "^8.3.8",
     "vitest": "catalog:"
   },
   "peerDependencies": {

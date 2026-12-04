@@ -13,6 +13,13 @@ export default defineConfig({
           setupFiles: [jsdomSetup],
         },
       },
+      {
+        test: {
+          name: "bundle",
+          environment: "node",
+          include: ["test/**/*.test.ts"],
+        },
+      },
       ...browserProjects(),
     ],
   },

@@ -1,6 +1,7 @@
 # @construkt-kit/ui
 
-60+ UI components for Construkt Kit apps, built on Panda CSS and the kit's own React primitives.
+60+ UI components for Construkt Kit apps, built on Panda CSS and the kit's own React primitives. An app's bundle
+carries only the components it imports: `Button` brings no `DataTable`, `DatePicker` or drag and drop.
 
 > **Rule:** Consumers import components from `@construkt-kit/ui` and Panda helpers from their own generated `styled-system/`. UI implementation code imports Panda helpers from `#styled-system/*`.
 
