@@ -1,6 +1,7 @@
-import { expect, storyTest } from "@construkt-kit/story-kit/test";
+import { TIMER_SLACK_MS, expect, storyTest } from "@construkt-kit/story-kit/test";
 
 import { ref } from "../../test/expressions";
+import { COMPLETION_ACCEPT_DELAY } from "./completionDelay";
 
 storyTest(
   ["editors-codeeditor--multi-line"],
@@ -65,6 +66,7 @@ storyTest(
 
     await page.keyboard.type(" or @ag");
     await expect(page.getByRole("option", { name: /@age/ })).toBeVisible();
+    await page.waitForTimeout(COMPLETION_ACCEPT_DELAY + TIMER_SLACK_MS);
     await page.keyboard.press("Enter");
 
     await expect(editor).toHaveText("@q4 in [1, 2] and not asked(@q7) or @age");

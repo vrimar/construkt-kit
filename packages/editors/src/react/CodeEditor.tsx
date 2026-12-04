@@ -40,6 +40,7 @@ import {
   editorTheme,
   singleLine as singleLineFilter,
 } from "../core/codemirror";
+import { COMPLETION_ACCEPT_DELAY } from "./completionDelay";
 import { codeEditor } from "./recipe";
 
 export type CodeEditorLanguage = Language | LanguageSupport | StreamParser<unknown>;
@@ -248,7 +249,11 @@ export function CodeEditor({
         : [EditorView.lineWrapping, indentOnInput(), keymap.of([indentWithTab])],
     language: () =>
       language ? (isStreamParser(language) ? StreamLanguage.define(language) : language) : [],
-    completions: () => autocompletion({ override: completions ? [...completions] : null }),
+    completions: () =>
+      autocompletion({
+        override: completions ? [...completions] : null,
+        interactionDelay: COMPLETION_ACCEPT_DELAY,
+      }),
     lint: () =>
       lint
         ? linter(async (view) => [...(await lint(view.state.doc.toString()))], { delay: 300 })
