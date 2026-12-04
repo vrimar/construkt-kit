@@ -2,7 +2,8 @@
 
 Text components for Construkt Kit apps that need more than an input: `CodeEditor` on CodeMirror 6, `RichTextEditor` on
 Tiptap 3, and `Markdown`, a safe renderer for text people or agents wrote. They live outside `@construkt-kit/ui` so its consumers don't install the
-parsers and editors these depend on.
+parsers and editors these depend on. An app's bundle carries only the components it imports: `CodeEditor` brings no
+Tiptap or Markdown parser, and `Markdown` no CodeMirror or Tiptap.
 
 ## Setup
 

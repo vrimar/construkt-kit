@@ -10,6 +10,13 @@ export default defineConfig({
           include: ["src/**/*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "bundle",
+          environment: "node",
+          include: ["test/**/*.test.ts"],
+        },
+      },
     ],
   },
 });

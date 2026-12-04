@@ -11,6 +11,8 @@ const external = [...Object.keys(manifest.peerDependencies), ...Object.keys(mani
 export default createTsdownConfig({
   entry: { index: "src/index.ts", preset: "src/preset/index.ts" },
   platform: "neutral",
+  // One file per module, so an app's bundler drops the editors it doesn't import.
+  unbundle: true,
   fixedExtension: true,
   neverBundle: external.map((name) => new RegExp(`^${name}(/|$)`)),
   deps: { onlyImport: external },
