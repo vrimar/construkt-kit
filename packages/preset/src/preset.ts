@@ -22,6 +22,7 @@ import { modalGlobalVars } from "./theme/recipes/modal";
 import { progressGlobalVars } from "./theme/recipes/progress";
 import { scrollAreaGlobalVars } from "./theme/recipes/scroll-area";
 import { sortableGlobalVars } from "./theme/recipes/sortable";
+import { sparklineGlobalVars } from "./theme/recipes/sparkline";
 import { tableGlobalVars } from "./theme/recipes/table";
 import { toastGlobalVars } from "./theme/recipes/toast";
 import { treeViewGlobalVars } from "./theme/recipes/tree-view";
@@ -76,6 +77,7 @@ export function createConstruktKitPreset(options: ConstruktKitPresetOptions = {}
       ...surfaceGlobalVars,
       ...toastGlobalVars,
       ...sortableGlobalVars,
+      ...sparklineGlobalVars,
       ...tableGlobalVars,
     },
     staticCss: {

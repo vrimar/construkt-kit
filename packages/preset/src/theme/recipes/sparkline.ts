@@ -1,6 +1,12 @@
 import { defineSlotRecipe } from "@pandacss/dev";
+import type { GlobalVarsDefinition } from "@pandacss/types";
 
 import { onSurface } from "../layer-styles";
+
+/** How many values the sparkline shows, set on its plot, so each bar takes an equal share. */
+export const sparklineGlobalVars: GlobalVarsDefinition = {
+  "--sparkline-count": { syntax: "*", inherits: true },
+};
 
 const MARKER = "8px";
 const GAP = "2px";
