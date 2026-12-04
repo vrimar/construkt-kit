@@ -1463,6 +1463,24 @@ export const stories = {
     title: "Components/Menu",
     tags: [],
   },
+  "components-meter--quotas": {
+    file: "packages/ui/src/components/Meter/Meter.stories.tsx",
+    exportName: "Quotas",
+    title: "Components/Meter",
+    tags: [],
+  },
+  "components-meter--sizes": {
+    file: "packages/ui/src/components/Meter/Meter.stories.tsx",
+    exportName: "Sizes",
+    title: "Components/Meter",
+    tags: [],
+  },
+  "components-meter--with-headroom": {
+    file: "packages/ui/src/components/Meter/Meter.stories.tsx",
+    exportName: "WithHeadroom",
+    title: "Components/Meter",
+    tags: [],
+  },
   "components-navrail--default": {
     file: "packages/ui/src/components/NavRail/NavRail.stories.tsx",
     exportName: "Default",

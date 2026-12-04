@@ -17,6 +17,7 @@ import { fieldGlobalVars } from "./theme/recipes/field";
 import { floatingGlobalVars } from "./theme/recipes/floating";
 import { indicatorGlobalVars } from "./theme/recipes/indicator";
 import { listboxGlobalVars } from "./theme/recipes/listbox";
+import { meterGlobalVars } from "./theme/recipes/meter";
 import { modalGlobalVars } from "./theme/recipes/modal";
 import { progressGlobalVars } from "./theme/recipes/progress";
 import { scrollAreaGlobalVars } from "./theme/recipes/scroll-area";
@@ -68,6 +69,7 @@ export function createConstruktKitPreset(options: ConstruktKitPresetOptions = {}
       ...floatingGlobalVars,
       ...indicatorGlobalVars,
       ...listboxGlobalVars,
+      ...meterGlobalVars,
       ...modalGlobalVars,
       ...progressGlobalVars,
       ...treeViewGlobalVars,

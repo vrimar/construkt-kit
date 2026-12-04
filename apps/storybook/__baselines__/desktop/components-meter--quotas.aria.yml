@@ -1,0 +1,7 @@
+- text: /Women \d+–\d+/
+- meter /Women \d+–\d+/
+- text: /Men \d+–\d+/
+- meter /Men \d+–\d+/
+- text: /Quota met Women \d+\+/
+- meter /Women \d+\+/
+- text: /Over quota by \d+/

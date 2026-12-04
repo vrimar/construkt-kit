@@ -39,6 +39,7 @@ import { list } from "./list";
 import { listbox } from "./listbox";
 import { loadingOverlay } from "./loading-overlay";
 import { menu } from "./menu";
+import { meter } from "./meter";
 import { navRail } from "./nav-rail";
 import { numberInput } from "./number-input";
 import { pagination } from "./pagination";
@@ -121,6 +122,7 @@ export const slotRecipes = {
   listbox,
   loadingOverlay,
   menu,
+  meter,
   navRail,
   numberInput,
   pagination,

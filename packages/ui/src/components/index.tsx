@@ -51,6 +51,7 @@ export * from "./List";
 export * from "./Listbox";
 export * from "./LoadingOverlay";
 export * from "./Menu";
+export * from "./Meter";
 export * from "./NavRail";
 export * from "./NumberFilter";
 export * from "./NumberInput";

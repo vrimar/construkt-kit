@@ -1,0 +1,21 @@
+- table:
+  - rowgroup:
+    - row "Size Preview":
+      - columnheader "Size"
+      - columnheader "Preview"
+  - rowgroup:
+    - row /sm Quota, sm \d+ of \d+/:
+      - cell "sm"
+      - cell /Quota, sm \d+ of \d+/:
+        - text: ""
+        - meter "Quota, sm"
+    - row /md Quota, md \d+ of \d+/:
+      - cell "md"
+      - cell /Quota, md \d+ of \d+/:
+        - text: ""
+        - meter "Quota, md"
+    - row /lg Quota, lg \d+ of \d+/:
+      - cell "lg"
+      - cell /Quota, lg \d+ of \d+/:
+        - text: ""
+        - meter "Quota, lg"
