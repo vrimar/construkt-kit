@@ -63,3 +63,17 @@ test("pinning one column pins its whole top-level group", () => {
   const regions = Object.fromEntries(grid.columns.leaves.map((leaf) => [leaf.id, leaf.region]));
   expect(regions).toEqual({ wide: "left", narrow: "left", other: "center" });
 });
+
+test("a cell revealed before the grid has a viewport is revealed once it has one", () => {
+  const grid = new GridCore<Row>({ rows, getRowId: (row) => row.id, columnDefs });
+
+  grid.scrollToCell({ row: 2, column: 0 });
+  grid.setViewport(800, 600);
+  expect(grid.takePendingScroll()).toBeNull();
+
+  const later = new GridCore<Row>({ rows, getRowId: (row) => row.id, columnDefs });
+  later.scrollToCell({ row: 500, column: 0 });
+  expect(later.takePendingScroll()).toBeNull();
+  later.setViewport(800, 600);
+  expect(later.takePendingScroll()).toEqual({ top: 500 * 36 });
+});

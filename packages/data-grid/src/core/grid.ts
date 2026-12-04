@@ -211,6 +211,7 @@ export class GridCore<TRow, TNode = unknown> {
   private bandOffset = 0;
   private lastActive: CellPosition = { row: 0, column: 0 };
   private pendingScroll: ScrollRequest | null = null;
+  private pendingReveal: CellPosition | null = null;
   private gutterWidth = 0;
   private readonly state: { [K in StateKey]: ControlledValue<StateSlices[K]> } = {
     columnSizing: new ControlledValue<ColumnSizing>({}),
@@ -287,6 +288,8 @@ export class GridCore<TRow, TNode = unknown> {
     this.channels.batch(() => {
       this.refreshColumns();
       this.updateWindow();
+      const reveal = this.pendingReveal;
+      if (reveal) this.revealCell(reveal);
     });
   }
 
@@ -1206,6 +1209,11 @@ export class GridCore<TRow, TNode = unknown> {
   }
 
   private revealCell({ row, column }: CellPosition): void {
+    if (this.viewportWidth === 0 || this.viewportHeight === 0) {
+      this.pendingReveal = { row, column };
+      return;
+    }
+    this.pendingReveal = null;
     const request: ScrollRequest = {};
     if (row >= 0 && row < this.rowCount) {
       const top = this.offsets.offsetOf(row);
