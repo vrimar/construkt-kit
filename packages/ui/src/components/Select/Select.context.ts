@@ -13,6 +13,7 @@ export interface SelectContextValue {
   appliedItems: readonly unknown[];
   triggerValue: ReactNode;
   hasValue: boolean;
+  listLabelledBy: string | undefined;
   close: (event?: Event) => void;
 }
 

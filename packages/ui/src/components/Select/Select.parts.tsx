@@ -4,7 +4,7 @@ import { styled } from "#styled-system/jsx";
 
 import { toCssSize } from "../../foundations/cssSize";
 import { splitKeys } from "../../foundations/props";
-import { useFieldContext, useFieldTriggerProps } from "../../primitives/field";
+import { useFieldTriggerProps } from "../../primitives/field";
 import { NO_AUTOFOCUS_ATTRIBUTE } from "../../primitives/focus";
 import { useOverlayMode } from "../../primitives/popup";
 import { dataAttr, renderable } from "../../primitives/render";
@@ -62,21 +62,14 @@ export function SelectTrigger({
   );
 }
 
-function useListLabelledBy() {
-  const field = useFieldContext();
-  const popover = usePopoverContext();
-  return field?.labelId ?? popover.triggerId;
-}
-
 export function SelectContent({ children, style, ...props }: SelectContentProps) {
-  const { contentWidth, sameWidth, wideContent } = useSelectContext();
-  const labelledBy = useListLabelledBy();
+  const { contentWidth, sameWidth, wideContent, listLabelledBy } = useSelectContext();
   const anchored = useOverlayMode() !== "sheet";
   const minContentWidth = wideContent ? WIDE_MIN_CONTENT_WIDTH : MIN_CONTENT_WIDTH;
 
   return (
     <Popover.Content
-      aria-labelledby={labelledBy}
+      aria-labelledby={listLabelledBy}
       layerStyle={anchored ? "dropdown.surface" : undefined}
       minW={anchored && contentWidth == null ? minContentWidth : undefined}
       width={anchored && sameWidth ? "var(--anchor-width)" : undefined}
@@ -111,14 +104,13 @@ export function SelectSearch({ children, autoFocus, ...props }: SelectSearchProp
 const SelectFooter = styled(renderable.div);
 
 export function SelectList(props: SelectListProps) {
-  const { managed, list } = useSelectContext();
-  const labelledBy = useListLabelledBy();
+  const { managed, list, listLabelledBy } = useSelectContext();
 
   return (
     <ManagedList
       managed={managed}
       {...list}
-      contentProps={{ "aria-labelledby": labelledBy, ...props }}
+      contentProps={{ "aria-labelledby": listLabelledBy, ...props }}
     />
   );
 }

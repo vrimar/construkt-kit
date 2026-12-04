@@ -25,6 +25,7 @@ import type { dialog } from "#styled-system/recipes";
 import { useDocumentScheme } from "../color-mode/useDocumentScheme";
 import { useComposedRefs } from "../hooks/useComposedRefs";
 import { useLatestRef } from "../hooks/useLatestRef";
+import { OutsideField } from "../primitives/field";
 import { isFocusLost, useModalFocus, useModalReturnFocus } from "../primitives/focus";
 import {
   type DismissReason,
@@ -511,7 +512,9 @@ export function createDialogParts(
         {dialogEl && (
           <PortalContainer target={dialogRef}>
             <LayerContext value={layer}>
-              {surfaceProps.wrapChildren ? surfaceProps.wrapChildren(content) : content}
+              <OutsideField>
+                {surfaceProps.wrapChildren ? surfaceProps.wrapChildren(content) : content}
+              </OutsideField>
             </LayerContext>
           </PortalContainer>
         )}

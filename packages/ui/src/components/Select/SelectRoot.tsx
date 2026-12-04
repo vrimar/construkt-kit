@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 
 import { splitCssProps } from "#styled-system/jsx";
 
+import { useFieldContext } from "../../primitives/field";
 import {
   ListboxRootImpl,
   type ManagedListOptions,
@@ -85,6 +86,7 @@ function SelectRootBody<T, V extends SelectionValue>(props: SelectRootImplProps<
   } = rootProps;
   const { controller, selectionMode } = managed;
   const popover = usePopoverContext();
+  const field = useFieldContext();
   const sameWidth = matchTriggerWidth && contentWidth == null;
   const close = (event?: Event) => {
     popover.requestOpenChange(false, "item-press", event);
@@ -117,6 +119,7 @@ function SelectRootBody<T, V extends SelectionValue>(props: SelectRootImplProps<
       ? renderValue({ value: appliedValue ?? props.value, selectedItems: appliedItems })
       : getSelectionLabel(appliedValues.length, appliedItems, props.getItemLabel, placeholder),
     hasValue: appliedValues.length > 0,
+    listLabelledBy: field?.labelId ?? popover.triggerId,
     close,
   };
 

@@ -31,7 +31,8 @@ whole cell.
 
 Inside a `Field`, the trigger of `Select`, `ApplySelect`, `TagSelect`, `DatePicker`, `DatePickerSelect` and
 `ColorPicker` is named by the field's label followed by its value, described by its helper and error text, and invalid
-with it.
+with it. A popup's or dialog's content is outside the `Field` and `Fieldset` around its trigger: an input in it takes
+neither's id, label, messages nor states.
 
 **Selection / Dropdowns:** `Select`, `Listbox`, `SelectButton`, `TagSelect`, `ApplySelect`, `Combobox` — the managed `Select`/`Listbox` families take `groupBy` / `groupSort` for group headings
 

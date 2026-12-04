@@ -6,8 +6,12 @@ import { userEvent } from "vitest/browser";
 
 import { Dialog } from "../../components/Dialog";
 import { Drawer } from "../../components/Drawer";
+import { Fieldset } from "../../components/Fieldset";
+import { Field } from "../../components/Form";
+import { Input } from "../../components/Input";
 import { Menu } from "../../components/Menu";
 import { Popover } from "../../components/Popover";
+import { Radio, RadioGroup } from "../../components/Radio";
 import { Tooltip } from "../../components/Tooltip";
 import { hasOpenOverlay } from "./layerStack";
 
@@ -381,6 +385,71 @@ it("keeps a nested dialog above its parent as both close at once", async () => {
     (element) => element instanceof HTMLDialogElement,
   );
   expect(dialogs.at(-1)).toBe(confirm);
+});
+
+it.each([
+  [
+    "a popover's",
+    () => (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Link</Popover.Trigger>
+        <Popover.Content>
+          <Input aria-label="Link to" />
+        </Popover.Content>
+      </Popover.Root>
+    ),
+  ],
+  [
+    "a dialog's",
+    () => (
+      <Dialog.Root
+        aria-label="Insert link"
+        defaultOpen
+      >
+        <Dialog.Content>
+          <Input aria-label="Link to" />
+        </Dialog.Content>
+      </Dialog.Root>
+    ),
+  ],
+])("keeps %s content out of the Field around it", async (_kind, Overlay) => {
+  render(
+    <Field
+      label="Question text"
+      helperText="Shown to respondents"
+      invalid
+      errorText="Too long"
+    >
+      <Input />
+      <Overlay />
+    </Field>,
+  );
+
+  const input = await screen.findByRole("textbox", { name: "Link to" });
+
+  expect(input.id).not.toBe(screen.getByRole("textbox", { name: "Question text" }).id);
+  expect(input.getAttribute("aria-describedby")).toBeNull();
+  expect(input.getAttribute("aria-invalid")).toBeNull();
+});
+
+it("keeps a popover's content out of the Fieldset around it", async () => {
+  render(
+    <Fieldset.Root invalid>
+      <Fieldset.Legend>Filters</Fieldset.Legend>
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Sort</Popover.Trigger>
+        <Popover.Content>
+          <RadioGroup aria-label="Sort by">
+            <Radio value="name">Name</Radio>
+          </RadioGroup>
+        </Popover.Content>
+      </Popover.Root>
+    </Fieldset.Root>,
+  );
+
+  const group = await screen.findByRole("radiogroup", { name: "Sort by" });
+
+  expect(group.hasAttribute("data-invalid")).toBe(false);
 });
 
 const layoutOf = (dialog: Element) => {

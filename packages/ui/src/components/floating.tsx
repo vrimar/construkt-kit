@@ -13,6 +13,7 @@ import { cx } from "#styled-system/css";
 
 import { useDocumentScheme } from "../color-mode/useDocumentScheme";
 import { useComposedRefs } from "../hooks/useComposedRefs";
+import { OutsideField } from "../primitives/field";
 import {
   type DismissReason,
   type Layer,
@@ -44,7 +45,8 @@ export const FloatingContext = createContext<FloatingContextValue | null>(null);
 /**
  * A positioner part that renders as a manual popover in the top layer. Its children mount once it
  * is showing, so their `autoFocus` and focus effects don't run inside a hidden popover. It follows
- * the document's colour mode, not a `.light` or `.dark` scope it is rendered in.
+ * the document's colour mode, not a `.light` or `.dark` scope it is rendered in, and its children
+ * are outside any `Field` or `Fieldset` it is rendered in.
  */
 export function createTopLayerPositioner<C extends ElementType>(Positioner: C) {
   const PositionerElement: ElementType = Positioner;
@@ -66,7 +68,7 @@ export function createTopLayerPositioner<C extends ElementType>(Positioner: C) {
         className={cx(scheme, className)}
         {...props}
       >
-        {shown ? children : null}
+        {shown ? <OutsideField>{children}</OutsideField> : null}
       </PositionerElement>
     );
   };
