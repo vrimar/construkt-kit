@@ -14,8 +14,10 @@ export class OffsetIndex implements AxisMetrics {
     return this.offsetOf(this.size);
   }
 
-  reset(count: number, heightAt: (index: number) => number, from = 0): void {
-    if (count !== this.size) {
+  /** Re-reads heights from `from`; up to `to` only while the count stays the same. */
+  reset(count: number, heightAt: (index: number) => number, from = 0, to = count): void {
+    const resized = count !== this.size;
+    if (resized) {
       const heights = new Float64Array(count);
       heights.set(this.heights.subarray(0, Math.min(from, count, this.size)));
       const prefix = new Float64Array(count + 1);
@@ -24,7 +26,8 @@ export class OffsetIndex implements AxisMetrics {
       this.prefix = prefix;
       this.size = count;
     }
-    for (let index = from; index < count; index++) this.heights[index] = heightAt(index);
+    const end = resized ? count : Math.min(to, count);
+    for (let index = from; index < end; index++) this.heights[index] = heightAt(index);
     this.valid = Math.min(this.valid, from, count);
   }
 

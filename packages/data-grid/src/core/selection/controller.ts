@@ -2,6 +2,7 @@ import { sameItems } from "@construkt-kit/utils";
 
 import type { ColumnModel } from "../columns/columnModel";
 import type { CellRenderContext, ColumnDef } from "../columns/types";
+import { isPlaceholder } from "../rows/lazyRowModel";
 import type { RowModel } from "../rows/rowModel";
 import type { RowId, RowNode } from "../rows/rowNode";
 import type { SourceStore } from "../rows/sourceStore";
@@ -198,7 +199,9 @@ export class GridSelection<TRow, TNode> {
   }
 
   isRowSelectable(node: RowNode<TRow>): boolean {
-    if (this.mode === "none" || this.host.isFullWidthNode(node)) return false;
+    if (this.mode === "none" || isPlaceholder(node) || this.host.isFullWidthNode(node)) {
+      return false;
+    }
     return this.options().isRowSelectable?.(node.data) ?? true;
   }
 
@@ -544,9 +547,11 @@ export class GridSelection<TRow, TNode> {
     if (this.committed.value.length > 0) this.commitRanges(NO_RANGES);
   }
 
-  copyCells(): string[][] | null {
+  /** The cells Mod+C copies; `"unloaded"` when they cover rows a `rowLoader` hasn't loaded. */
+  copyCells(): string[][] | "unloaded" | null {
     const block = this.copyBlock();
     if (!block) return null;
+    if (block.rows.some(({ node }) => isPlaceholder(node))) return "unloaded";
     const lines = block.rows.map(() => block.columns.map(() => ""));
     this.forEachCell(block, (node, row, column, line, field) => {
       lines[line][field] = this.host.cellText(node, row, column);
@@ -564,8 +569,9 @@ export class GridSelection<TRow, TNode> {
     const rects = this.rangeRects(this.committed.value);
     const accumulator = new StatsAccumulator();
     const { leaves } = this.host.columns;
-    const add = (node: RowNode<TRow>, column: number) =>
-      accumulator.add(leaves[column].getValue(node.data));
+    const add = (node: RowNode<TRow>, column: number) => {
+      if (!isPlaceholder(node)) accumulator.add(leaves[column].getValue(node.data));
+    };
     if (rects.length > 0) {
       rects.forEach((rect, index) => {
         const earlier = rects.slice(0, index);

@@ -1,7 +1,8 @@
 import type { RowId, RowNode } from "./rowNode";
 import type { SourceStore } from "./sourceStore";
 
-export type RowKind = "leaf" | "parent" | "fullWidth";
+/** `"placeholder"` is a row a `RowLoader` hasn't loaded. */
+export type RowKind = "leaf" | "parent" | "fullWidth" | "placeholder";
 
 export interface RowModel<TRow> {
   readonly rowCount: number;

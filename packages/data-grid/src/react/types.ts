@@ -67,6 +67,7 @@ export type {
   RejectedCell,
 } from "../core/editing/controller";
 export type { FlashTargets } from "../core/flash";
+export type { BlockStatus, RowLoader, RowRequest } from "../core/rows/lazyRowModel";
 export type { VisibleRange } from "../core/grid";
 export type { HitRegion } from "../core/layout/hit";
 export type { MenuAnchorEvent, MenuSeparator } from "../core/menu";
@@ -191,6 +192,8 @@ export interface DataGridApi {
   editCell(cell: CellAddress): boolean;
   /** Opens the header's rename editor; `false` when the column isn't `headerEditable`. */
   renameHeader(columnId: string): boolean;
+  /** Loads the rows on screen again from `rowLoader`, such as after an edit, keeping those shown until they arrive. */
+  reloadRows(): void;
 }
 
 export interface CommandContext extends SelectionDetails {
@@ -223,6 +226,8 @@ export interface DataGridLabels {
   resizeColumn: string;
   /** Announced when Mod+C meets ranges that share neither rows nor columns. */
   copyRefused: string;
+  /** Announced when Mod+C meets rows a `rowLoader` hasn't loaded. */
+  copyUnloaded: string;
   /** Announced after Mod+C copies. */
   copied: string;
   /** Announced after a paste, with the cells it changed and those it refused or that fell past the grid's edge. */
@@ -238,6 +243,9 @@ export interface DataGridLabels {
   renameHeader: string;
   /** Shown in a `select` editor's list when no option matches the typed text. */
   noOptions: string;
+  /** Over rows a `rowLoader` failed to load, beside `retryRows`; screen readers hear it on each such row. */
+  rowsFailed: string;
+  retryRows: string;
   /** Announced after a selection key, such as Shift+Arrow or Space, with what is now selected; 0 when it was cleared. */
   selected: (count: number, kind: EntityKind | "cells") => string;
   /** Reads a column's width on its keyboard resize edge. */

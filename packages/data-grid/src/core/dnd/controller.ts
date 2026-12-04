@@ -2,6 +2,7 @@ import type { ColumnModel } from "../columns/columnModel";
 import type { ColumnDef } from "../columns/types";
 import type { CoreHit, RowGeometry } from "../layout/hit";
 import type { StickyRow } from "../layout/sticky";
+import { isPlaceholder } from "../rows/lazyRowModel";
 import type { RowModel } from "../rows/rowModel";
 import type { RowId, RowNode } from "../rows/rowNode";
 import type { CellPosition } from "../selection/navigation";
@@ -235,7 +236,11 @@ export class GridDnd<TRow, TNode> {
 
   private rowReorderable(node: RowNode<TRow>): boolean {
     const options = this.options();
-    return options.onRowsDrop !== undefined && options.isRowReorderable?.(node.data) !== false;
+    return (
+      options.onRowsDrop !== undefined &&
+      !isPlaceholder(node) &&
+      options.isRowReorderable?.(node.data) !== false
+    );
   }
 
   private columnReorderable(def: ColumnDef<TRow, TNode>): boolean {

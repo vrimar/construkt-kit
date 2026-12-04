@@ -1,0 +1,50 @@
+- grid "Panel":
+  - rowgroup:
+    - row "Respondent Country Age Satisfaction":
+      - columnheader "Respondent"
+      - columnheader "Country"
+      - columnheader "Age"
+      - columnheader "Satisfaction"
+  - rowgroup:
+    - row /R000001 United Kingdom \d+ Very unsatisfied/:
+      - rowheader "R000001"
+      - gridcell "United Kingdom"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+    - row /R000002 France \d+ Very unsatisfied/:
+      - rowheader "R000002"
+      - gridcell "France"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+    - row /R000003 Germany \d+ Very unsatisfied/:
+      - rowheader "R000003"
+      - gridcell "Germany"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+    - row /R000004 Spain \d+ Unsatisfied/:
+      - rowheader "R000004"
+      - gridcell "Spain"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+    - row /R000005 Italy \d+ Unsatisfied/:
+      - rowheader "R000005"
+      - gridcell "Italy"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+    - row "Couldn't load these rows":
+      - gridcell "Couldn't load these rows"
+    - row "Couldn't load these rows":
+      - gridcell "Couldn't load these rows"
+    - row "Couldn't load these rows":
+      - gridcell "Couldn't load these rows"
+    - row "Couldn't load these rows":
+      - gridcell "Couldn't load these rows"
+    - row "Couldn't load these rows":
+      - gridcell "Couldn't load these rows"
+    - row "Loading rows":
+      - gridcell "Loading rows"
+    - row "Loading rows":
+      - gridcell "Loading rows"
+    - row "Loading rows":
+      - gridcell "Loading rows"
+- status

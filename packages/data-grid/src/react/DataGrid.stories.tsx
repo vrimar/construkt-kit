@@ -27,6 +27,8 @@ import type {
   DropIndicator,
   EntitySelection,
   ExternalDragEvent,
+  RowLoader,
+  RowRequest,
 } from "./types";
 
 const meta = preview.meta({
@@ -1231,4 +1233,97 @@ export const SelectEditorOpen = meta.story({
 export const DateEditorOpen = meta.story({
   tags: ["open-state"],
   render: () => <TranslationsDemo editing="due" />,
+});
+
+interface Panelist {
+  id: number;
+  code: string;
+  country: string;
+  age: number;
+  satisfaction: number;
+  completed: string;
+}
+
+const COUNTRIES = ["United Kingdom", "France", "Germany", "Spain", "Italy", "Poland"];
+
+const SATISFACTION = [
+  "Very unsatisfied",
+  "Unsatisfied",
+  "Neutral",
+  "Satisfied",
+  "Very satisfied",
+].map((label, index) => ({ value: index + 1, label }));
+
+const panelistAt = (index: number): Panelist => ({
+  id: index,
+  code: `R${String(index + 1).padStart(6, "0")}`,
+  country: COUNTRIES[(index * 7) % COUNTRIES.length],
+  age: 18 + ((index * 13) % 60),
+  satisfaction: 1 + ((index * 5 + Math.floor(index / 3)) % 5),
+  completed: new Date(Date.UTC(2026, 0, 1 + (index % 60))).toISOString().slice(0, 10),
+});
+
+const panelists = ({ start, end }: Pick<RowRequest, "start" | "end">) =>
+  Array.from({ length: end - start }, (_, offset) => panelistAt(start + offset));
+
+const panelistColumns: ColumnDef<Panelist>[] = [
+  { id: "code", header: "Respondent", field: "code", width: 120, pinned: "left", rowHeader: true },
+  { id: "country", header: "Country", field: "country", width: 160 },
+  { id: "age", header: "Age", field: "age", width: 80, align: "end" },
+  {
+    id: "satisfaction",
+    header: "Satisfaction",
+    field: "satisfaction",
+    width: 160,
+    cell: { editor: { kind: "select", options: SATISFACTION } },
+  },
+  { id: "completed", header: "Completed", field: "completed", width: 130 },
+];
+
+const panelLoader: RowLoader<Panelist> = {
+  rowCount: 100_000,
+  loadRows: async (request) => panelists(request),
+};
+
+export const LazyRows = meta.story({
+  name: "100k rows loaded on demand",
+  render: () => (
+    <DataGrid
+      rowLoader={panelLoader}
+      getRowId={(row) => row.id}
+      columnDefs={panelistColumns}
+      rowNumbers
+      aria-label="Panel"
+      height="480px"
+    />
+  ),
+});
+
+function RowBlockStatesDemo() {
+  const failures = useRef(new Set([1]));
+  const [loader] = useState<RowLoader<Panelist>>(() => ({
+    rowCount: 100_000,
+    blockSize: 5,
+    loadRows: (request) => {
+      const block = request.start / 5;
+      if (block === 0) return Promise.resolve(panelists(request));
+      if (failures.current.delete(block)) return Promise.reject(new Error("Offline"));
+      if (block === 1) return Promise.resolve(panelists(request));
+      return new Promise<Panelist[]>(() => {});
+    },
+  }));
+  return (
+    <DataGrid
+      rowLoader={loader}
+      getRowId={(row) => row.id}
+      columnDefs={panelistColumns}
+      aria-label="Panel"
+      height="420px"
+    />
+  );
+}
+
+export const RowBlockStates = meta.story({
+  name: "Loading and failed row blocks",
+  render: () => <RowBlockStatesDemo />,
 });

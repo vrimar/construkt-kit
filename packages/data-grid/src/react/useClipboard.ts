@@ -29,8 +29,8 @@ export function useClipboardHandlers(
       if (text && !text.isCollapsed && scroller.contains(text.anchorNode)) return;
       event.preventDefault();
       const payload = core.copyPayload();
-      if (!payload) {
-        announce(labels.current.copyRefused);
+      if (payload === null || payload === "unloaded") {
+        announce(payload ? labels.current.copyUnloaded : labels.current.copyRefused);
         return;
       }
       event.clipboardData?.setData("text/plain", payload.text);
@@ -115,7 +115,7 @@ export async function readClipboard(): Promise<{ text: string; html: string }> {
 
 export async function writeClipboard(core: AnyGridCore): Promise<boolean> {
   const payload = core.copyPayload();
-  if (!payload) return false;
+  if (payload === null || payload === "unloaded") return false;
   if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
     await navigator.clipboard.write([
       new ClipboardItem({

@@ -32,6 +32,7 @@ import { OffsetIndex } from "./layout/offsetIndex";
 import { type ScrollMapping, createScrollMapping } from "./layout/scrollMapping";
 import { type StickyRow, stickyParents } from "./layout/sticky";
 import type { MenuAnchorEvent, MenuEntry } from "./menu";
+import { type BlockStatus, LazyRowModel, type RowLoader, isPlaceholder } from "./rows/lazyRowModel";
 import { ClientRowModel, type RowModel } from "./rows/rowModel";
 import type { RowId, RowNode } from "./rows/rowNode";
 import { SourceStore } from "./rows/sourceStore";
@@ -69,7 +70,13 @@ import { ControlledValue } from "./store/controlled";
 export interface GridOptions<TRow, TNode>
   extends SelectionOptions<TRow>, DndOptions<TRow>, EditingOptions<TRow>, StateOptions {
   /** Rows in display order. A new array diffs by `getRowId`; unchanged row objects don't re-render. */
-  rows: readonly TRow[];
+  rows?: readonly TRow[];
+  /**
+   * Loads rows a block at a time as they scroll into view, in place of `rows`; only the blocks
+   * the visible window and its overscan touch stay in memory. Trees aren't loaded this way. A new
+   * `loadRows` drops every loaded row, so keep it stable while the source stays the same.
+   */
+  rowLoader?: RowLoader<TRow>;
   getRowId: (row: TRow) => RowId;
   columnDefs: readonly ColumnDef<TRow, TNode>[];
   /**
@@ -96,6 +103,7 @@ export interface GridOptions<TRow, TNode>
 
 export const GRID_OPTION_KEYS: Readonly<Record<keyof GridOptions<unknown, unknown>, true>> = {
   rows: true,
+  rowLoader: true,
   getRowId: true,
   columnDefs: true,
   getRowHeight: true,
@@ -184,7 +192,6 @@ const ORIGIN_STEP = 1_000_000;
 export class GridCore<TRow, TNode = unknown> {
   readonly channels = new Channels();
   readonly commands = new CommandRegistry();
-  readonly rowModel: RowModel<TRow>;
   readonly pinnedTop = new SourceStore<TRow>();
   readonly pinnedBottom = new SourceStore<TRow>();
   columns: ColumnModel<TRow, TNode> = new ColumnModel<TRow, TNode>(
@@ -226,6 +233,7 @@ export class GridCore<TRow, TNode = unknown> {
   private transientWidths: ColumnSizing | null = null;
   private rowInputs: readonly unknown[] = [];
   private readonly clientModel: ClientRowModel<TRow>;
+  private lazy: LazyRowModel<TRow> | null = null;
   private spanIndex: SpanIndex<TRow, TNode> | null = null;
   private sticky: StickyRow[] = [];
   private range: VisibleRange | null = null;
@@ -240,7 +248,6 @@ export class GridCore<TRow, TNode = unknown> {
   constructor(options: GridOptions<TRow, TNode>) {
     this.options = options;
     this.clientModel = new ClientRowModel(this.source);
-    this.rowModel = this.clientModel;
     this.state.expandedRowIds.set(options.defaultExpandedRowIds ?? []);
     this.selection = new GridSelection<TRow, TNode>(
       this,
@@ -270,6 +277,7 @@ export class GridCore<TRow, TNode = unknown> {
       if (options.defaultCell !== previous.defaultCell || options.getCell !== previous.getCell) {
         this.channels.notify(GRID_CHANNELS.cells);
       }
+      this.syncLoader(options.rowLoader);
       this.refreshRows();
       const pinnedTop = this.pinnedTop.setRows(options.pinnedTopRows ?? NO_ROWS, options.getRowId);
       const pinnedBottom = this.pinnedBottom.setRows(
@@ -341,8 +349,55 @@ export class GridCore<TRow, TNode = unknown> {
     return { width: this.viewportWidth, height: this.viewportHeight };
   }
 
+  get rowModel(): RowModel<TRow> {
+    return this.lazy ?? this.clientModel;
+  }
+
   get rowCount(): number {
     return this.rowModel.rowCount;
+  }
+
+  /** Whether the row is one a `rowLoader` hasn't loaded. */
+  isPlaceholderRow(index: number): boolean {
+    return this.lazy?.kindOf(index) === "placeholder";
+  }
+
+  /** How a row a `rowLoader` hasn't loaded stands; `null` for a loaded row. */
+  rowStatus(index: number): BlockStatus | null {
+    return this.lazy?.statusOf(index) ?? null;
+  }
+
+  /** Blocks among rows `start` up to `end` that the `rowLoader` failed to load. */
+  failedRowRanges(start: number, end: number): { start: number; end: number }[] {
+    return this.lazy?.failedRanges(start, end) ?? [];
+  }
+
+  /** Loads the failed block holding the row again. */
+  retryRows(index: number): boolean {
+    return this.lazy?.retry(index) ?? false;
+  }
+
+  /** Loads the rows on screen again from the `rowLoader`, showing those it has until they arrive. */
+  reloadRows(): void {
+    this.lazy?.reload();
+  }
+
+  private syncLoader(loader: RowLoader<TRow> | undefined) {
+    if (!loader && !this.lazy) return;
+    if (this.lazy && loader && this.lazy.update(loader)) return;
+    this.lazy?.dispose();
+    this.lazy = loader
+      ? new LazyRowModel(loader, {
+          getRowId: (row) => this.options.getRowId(row),
+          isFullWidthRow: (row) => this.options.isFullWidthRow?.(row) === true,
+          changed: (start, end) =>
+            this.channels.batch(() => {
+              this.refreshRows(start, end);
+              this.updateWindow();
+            }),
+        })
+      : null;
+    this.rowInputs = [];
   }
 
   get headerLevels(): { top: number; height: number }[] {
@@ -458,6 +513,7 @@ export class GridCore<TRow, TNode = unknown> {
   }
 
   heightFor(node: RowNode<TRow>): number {
+    if (isPlaceholder(node)) return this.defaultRowHeight;
     const sizing = this.state.rowSizing.value;
     const key = String(node.id);
     const height =
@@ -506,7 +562,11 @@ export class GridCore<TRow, TNode = unknown> {
     });
   }
 
-  private refreshRows(forceFrom = -1) {
+  private refreshRows(forceFrom = -1, forceTo?: number) {
+    if (this.lazy) {
+      this.refreshLazyRows(this.lazy, forceFrom, forceTo);
+      return;
+    }
     const { options } = this;
     const expanded = this.state.expandedRowIds.value;
     const inputs = [
@@ -531,7 +591,7 @@ export class GridCore<TRow, TNode = unknown> {
 
     const anchor = this.captureAnchor();
     const rowsBefore = this.rowCount;
-    this.source.setRows(options.rows, options.getRowId);
+    this.source.setRows(options.rows ?? NO_ROWS, options.getRowId);
     const { firstChanged, moved } = this.clientModel.rebuild({
       getParentId: options.getParentId,
       isFullWidthRow: options.isFullWidthRow,
@@ -544,6 +604,22 @@ export class GridCore<TRow, TNode = unknown> {
     this.editing.dropIfGone();
     if (candidates.length === 0) return;
     this.resetHeights(Math.min(...candidates));
+    this.spanIndex = null;
+    this.rowWindow.invalidate();
+    this.restoreAnchor(anchor);
+    this.channels.notify(GRID_CHANNELS.rows);
+  }
+
+  private refreshLazyRows(lazy: LazyRowModel<TRow>, forceFrom: number, forceTo?: number) {
+    const { options } = this;
+    const inputs = [lazy, options.getRowHeight, options.isFullWidthRow, this.state.rowSizing.value];
+    const unchanged = inputs.every((input, index) => Object.is(input, this.rowInputs[index]));
+    if (unchanged && forceFrom < 0) return;
+    this.rowInputs = inputs;
+    const anchor = this.captureAnchor();
+    this.editing.dropIfGone();
+    if (unchanged) this.resetHeights(forceFrom, forceTo);
+    else this.resetHeights(0);
     this.spanIndex = null;
     this.rowWindow.invalidate();
     this.restoreAnchor(anchor);
@@ -615,21 +691,21 @@ export class GridCore<TRow, TNode = unknown> {
   }
 
   get isTree(): boolean {
-    return this.options.getParentId !== undefined;
+    return this.lazy === null && this.options.getParentId !== undefined;
   }
 
   sourceNodes(): readonly RowNode<TRow>[] {
-    return this.source.nodes;
+    return this.lazy ? this.lazy.loadedNodes() : this.source.nodes;
   }
 
   sourceNode(id: RowId): RowNode<TRow> | undefined {
-    return this.source.getNode(id) ?? this.pinnedTop.getNode(id) ?? this.pinnedBottom.getNode(id);
+    const body = this.lazy ? this.lazy.loadedNode(id) : this.source.getNode(id);
+    return body ?? this.pinnedTop.getNode(id) ?? this.pinnedBottom.getNode(id);
   }
 
   isFullWidthNode(node: RowNode<TRow>): boolean {
-    return (
-      this.source.getNode(node.id) === node && this.options.isFullWidthRow?.(node.data) === true
-    );
+    const body = this.lazy ? this.lazy.loadedNode(node.id) : this.source.getNode(node.id);
+    return body === node && this.options.isFullWidthRow?.(node.data) === true;
   }
 
   get menuRequest(): MenuRequest<TNode> | null {
@@ -703,7 +779,7 @@ export class GridCore<TRow, TNode = unknown> {
       return ctx.def.menu?.({ ...ctx, ids });
     }
     const position = this.positionOf(target);
-    if (!position) return undefined;
+    if (!position || this.isPlaceholderRow(position.row)) return undefined;
     const { spec, ctx } = this.resolveCell(position.row, position.column);
     return spec.menu?.({ ...ctx, ...this.selection.cellMenuTargets(ctx) });
   }
@@ -890,6 +966,7 @@ export class GridCore<TRow, TNode = unknown> {
       ...handlersFor(EXTEND_COMMANDS, (command) => selection.extend(command)),
       toggleRow: () => {
         const active = this.activePosition();
+        if (active && this.lazy?.retry(active.row)) return true;
         if (!active || !this.rowModel.hasChildren(active.row)) return false;
         const node = this.rowModel.nodeAt(active.row);
         this.setRowExpanded(node.id, !this.rowModel.isExpanded(active.row));
@@ -1027,9 +1104,11 @@ export class GridCore<TRow, TNode = unknown> {
     return request;
   }
 
-  copyPayload(): { text: string; html: string } | null {
+  /** What Mod+C writes; `"unloaded"` when it covers rows a `rowLoader` hasn't loaded. */
+  copyPayload(): { text: string; html: string } | "unloaded" | null {
     const cells = this.selection.copyCells();
-    return cells && { text: encodeTsv(cells), html: encodeHtml(cells) };
+    if (cells === null || cells === "unloaded") return cells;
+    return { text: encodeTsv(cells), html: encodeHtml(cells) };
   }
 
   rangeRects(): IndexRect[] {
@@ -1262,8 +1341,13 @@ export class GridCore<TRow, TNode = unknown> {
     return Math.max(0, this.viewportWidth - left - right);
   }
 
-  private resetHeights(from: number) {
-    this.offsets.reset(this.rowCount, (index) => this.heightFor(this.rowModel.nodeAt(index)), from);
+  private resetHeights(from: number, to?: number) {
+    this.offsets.reset(
+      this.rowCount,
+      (index) => this.heightFor(this.rowModel.nodeAt(index)),
+      from,
+      to,
+    );
   }
 
   private captureAnchor(): Anchor | null {
@@ -1308,6 +1392,7 @@ export class GridCore<TRow, TNode = unknown> {
       Math.max(MIN_OVERSCAN, viewport * ROW_OVERSCAN),
       this.offsets,
     );
+    this.lazy?.request(this.rowWindow.start, this.rowWindow.end - 1);
     const columnsChanged = this.columnWindow.update(
       this.scrollLeft,
       this.scrollLeft + this.centerViewportWidth(),

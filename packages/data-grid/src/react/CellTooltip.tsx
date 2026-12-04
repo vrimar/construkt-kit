@@ -28,7 +28,8 @@ export function useCellTooltip(core: AnyGridCore) {
       !cell ||
       cell.element.hasAttribute("data-editing") ||
       cell.row >= core.rowCount ||
-      cell.column >= core.columns.leaves.length
+      cell.column >= core.columns.leaves.length ||
+      core.isPlaceholderRow(cell.row)
     )
       return;
     const { spec, ctx } = core.resolveCell(cell.row, cell.column);

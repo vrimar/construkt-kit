@@ -24,7 +24,14 @@ import { GridContexts } from "./context";
 import { ColumnDropLayer, DragGhost, RowDropMarker } from "./DropIndicators";
 import { ariaRows, geometryVars } from "./geometry";
 import { GridHeader } from "./GridHeader";
-import { BodyRows, PinnedBand, PlaceholderRows, type RowShared, StickyParents } from "./GridRow";
+import {
+  BodyRows,
+  FailedRowBlocks,
+  PinnedBand,
+  PlaceholderRows,
+  type RowShared,
+  StickyParents,
+} from "./GridRow";
 import { ColumnOutlines, RowOutlines } from "./Outlines";
 import { Overlays } from "./Overlays";
 import { dataGrid } from "./recipe";
@@ -56,6 +63,7 @@ const DEFAULT_LABELS: DataGridLabels = {
   selectAllRows: "Select all rows",
   resizeColumn: "Resize column",
   copyRefused: "Can't copy ranges that share neither rows nor columns",
+  copyUnloaded: "Can't copy rows that haven't loaded",
   copied: "Copied",
   pasted: (changed, refused) =>
     `Pasted ${changed} ${changed === 1 ? "cell" : "cells"}${refused > 0 ? `, ${refused} not pasted` : ""}`,
@@ -65,6 +73,8 @@ const DEFAULT_LABELS: DataGridLabels = {
   dragging: (count) => `${count} items`,
   renameHeader: "Column name",
   noOptions: "No matches",
+  rowsFailed: "Couldn't load these rows",
+  retryRows: "Retry",
   selected: (count, kind) =>
     count === 0
       ? "Selection cleared"
@@ -263,6 +273,8 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
     expandLabel: labels.expandRow,
     collapseLabel: labels.collapseRow,
     noOptionsLabel: labels.noOptions,
+    loadingLabel: labels.loading,
+    failedLabel: labels.rowsFailed,
     renderFullWidthRow,
   };
   const guardIndex = core.activePosition() ? 0 : -1;
@@ -390,6 +402,12 @@ export function DataGrid<TRow>(props: DataGridProps<TRow>) {
                     <BodyRows
                       {...rowShared}
                       firstAriaRowIndex={aria.body}
+                    />
+                    <FailedRowBlocks
+                      core={core}
+                      classes={classes}
+                      label={labels.rowsFailed}
+                      retryLabel={labels.retryRows}
                     />
                     <Overlays
                       core={core}

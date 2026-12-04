@@ -51,6 +51,7 @@ mounted row, and a new `getRowHeight` re-reads every row's height. Define them o
 | Prop                                                | Does                                                                                                                                                                        |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `rows`, `getRowId`                                  | Rows in display order. A new array diffs by id; unchanged row objects don't re-render                                                                                       |
+| `rowLoader`                                         | `{ rowCount, loadRows, blockSize }`: rows loaded a block at a time as they scroll into view; see Loading rows                                                               |
 | `columnDefs`                                        | Columns and groups; see below                                                                                                                                               |
 | `getRowHeight(row)`                                 | px; heights are known up front, never measured. Default: the size's row height                                                                                              |
 | `defaultCell`, `getCell`                            | Grid- and cell-scope `CellSpec`                                                                                                                                             |
@@ -119,6 +120,7 @@ room for the centre region are suspended until the grid is wide enough, and kept
 | `setColumnHidden(id, hidden)`, `setColumnPinned(id, side \| false)` | Hide/show and pin, for an app's own column chooser                                                          |
 | `setRowExpanded(id, expanded)`, `resetRowHeight(id)`                | Tree rows and row heights                                                                                   |
 | `copy()`, `paste()`                                                 | Writes what Mod+C would copy, as TSV and HTML; pastes the clipboard as Mod+V would, asking to read it       |
+| `reloadRows()`                                                      | Loads the rows on screen again from `rowLoader`, keeping them shown until the new ones arrive               |
 | `getRangeRect(range)`                                               | Viewport rect of a range, mounted or not, to anchor a toolbar at `onSelectionEnd`                           |
 | `flash({ rows, columns, cells, kind })`                             | Briefly tints rows, columns or cells, such as ones that changed; `kind` is a `CellTone`, `brand` by default |
 | `startColumnResize(id)`                                             | Keyboard resize: ← / → resize the column, Shift for 50px steps, Enter or Escape returns                     |
@@ -253,6 +255,24 @@ built-in's name runs first; returning `false` falls through to the built-in, the
 
 The grid is one tab stop: Tab from outside lands on the active cell, wherever it has scrolled to. Inside a cell's
 controls, Tab moves between them and every other key is theirs.
+
+### Loading rows
+
+`rowLoader` takes the place of `rows` for a source too large to hold, such as 100k respondents on a server. The grid
+scrolls over `rowCount` rows and calls `loadRows({ start, end, signal })` for each block of `blockSize` rows, 100 by
+default, that the visible rows or their overscan touch. Blocks that scroll out of reach are dropped, and their loads
+still running are aborted through `signal`. Rows not loaded yet show placeholder bars in the columns' shape and are
+busy rows to screen readers. A block whose promise rejects shows a banner with a Retry button over its rows, and
+Enter on one of its rows loads it again.
+
+A new `loadRows` or `blockSize` drops every loaded row: keep the loader stable, and pass a new one when the query
+changes. A new `rowCount` alone keeps what has loaded. `apiRef.reloadRows()` loads the rows on screen again, such as
+after `onCellsChange`, showing the old rows until the new ones arrive.
+
+Rows that haven't loaded can't be edited, copied or selected as rows: Mod+C over them announces
+`labels.copyUnloaded`, and a paste refuses them as `unloaded`. The select-all checkbox covers the loaded rows.
+`getParentId` doesn't apply: lazy rows are flat. `onVisibleRangeChange` names a row not loaded yet by a placeholder
+id, so read its indices.
 
 ## Styling
 

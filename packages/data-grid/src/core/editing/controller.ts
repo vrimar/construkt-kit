@@ -29,12 +29,15 @@ export interface CellChange<TRow> {
 }
 
 /** Why a paste left a cell as it was. */
-export type PasteRejection = "readOnly" | "invalid";
+export type PasteRejection = "readOnly" | "invalid" | "unloaded";
 
 export interface RejectedCell extends CellAddress {
   /** The text pasted into the cell. */
   text: string;
-  /** `"readOnly"`: the cell isn't `editable`. `"invalid"`: the text makes no value for its editor. */
+  /**
+   * `"readOnly"`: the cell isn't `editable`. `"invalid"`: the text makes no value for its editor.
+   * `"unloaded"`: a `rowLoader` hasn't loaded the row.
+   */
   reason: PasteRejection;
 }
 
@@ -119,7 +122,8 @@ export class GridEditing<TRow, TNode> {
   canEditCell({ row, column }: CellPosition): boolean {
     if (row < 0 || row >= this.host.rowModel.rowCount) return false;
     if (column < 0 || column >= this.host.columns.leaves.length) return false;
-    if (this.host.rowModel.kindOf(row) === "fullWidth") return false;
+    const kind = this.host.rowModel.kindOf(row);
+    if (kind === "fullWidth" || kind === "placeholder") return false;
     return this.host.resolveCell(row, column).spec.editable === true;
   }
 
@@ -221,6 +225,10 @@ export class GridEditing<TRow, TNode> {
         }
         const address = this.host.addressOf({ row, column });
         if (!address) continue;
+        if (rowModel.kindOf(row) === "placeholder") {
+          rejected.push({ ...address, text, reason: "unloaded" });
+          continue;
+        }
         const { spec, ctx } = this.host.resolveCell(row, column);
         if (text === ctx.formattedValue) continue;
         if (!this.canEditCell({ row, column })) {

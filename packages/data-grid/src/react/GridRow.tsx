@@ -1,3 +1,4 @@
+import { Button } from "@construkt-kit/ui";
 import { type CSSProperties, type ReactNode, type RefObject, memo, useLayoutEffect } from "react";
 
 import { headerText } from "../core/columns/columnModel";
@@ -26,6 +27,8 @@ export interface RowShared {
   expandLabel: string;
   collapseLabel: string;
   noOptionsLabel: string;
+  loadingLabel: string;
+  failedLabel: string;
   renderFullWidthRow?: (ctx: FullWidthRowContext<any>) => ReactNode;
 }
 
@@ -67,6 +70,8 @@ const GridRow = memo(function GridRow({
   expandLabel,
   collapseLabel,
   noOptionsLabel,
+  loadingLabel,
+  failedLabel,
   renderFullWidthRow,
   selectable,
   selected,
@@ -97,6 +102,40 @@ const GridRow = memo(function GridRow({
     "data-parity": rowIndex % 2 === 1 ? "odd" : "even",
     style: { top: rowTop, height: rowHeight },
   } as const;
+
+  if (rowIndex >= 0 && model.kindOf(rowIndex) === "placeholder") {
+    const status = core.rowStatus(rowIndex) ?? "loading";
+    return (
+      <div
+        {...rowProps}
+        aria-busy={status === "loading" || undefined}
+      >
+        {status === "loading" && (
+          <PlaceholderCells
+            core={core}
+            classes={classes}
+            renderedColumns={renderedColumns}
+            gutter={gutter}
+            row={rowIndex}
+            lines={1}
+          />
+        )}
+        <div
+          role="gridcell"
+          className={classes.statusCell}
+          aria-colspan={core.columns.leaves.length}
+          data-col-index={body ? Math.max(0, activeColumn) : undefined}
+          data-full-width=""
+          data-status={status}
+          tabIndex={body && activeColumn >= 0 ? 0 : -1}
+        >
+          <span className={classes.srText}>
+            {status === "loading" ? loadingLabel : failedLabel}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   if (rowIndex >= 0 && model.kindOf(rowIndex) === "fullWidth") {
     return (
@@ -427,21 +466,68 @@ const placeholderWidth = (row: number, column: number, line: number) =>
 const rowsSize = (rows: number, height: number | undefined) =>
   height == null ? `calc(${rows} * var(--data-grid-row-h))` : `${rows * height}px`;
 
-/** Rows of bars in the columns' shape while the grid loads with no rows; hidden from screen readers. */
-export function PlaceholderRows({
+type PlaceholderShape = Pick<RowShared, "core" | "classes" | "renderedColumns" | "gutter">;
+
+/** Bars in the columns' shape for one row, hidden from screen readers. */
+function PlaceholderCells({
   core,
   classes,
   renderedColumns,
   gutter,
+  row,
+  lines,
+}: PlaceholderShape & { row: number; lines: number }) {
+  const { leaves } = core.columns;
+  return REGIONS.map((region) => (
+    <div
+      key={region}
+      {...regionProps(classes, region)}
+      aria-hidden="true"
+    >
+      {region === "left" && gutter && <div className={classes.gutter} />}
+      {renderedColumns
+        .filter((index) => leaves[index]?.region === region)
+        .map((index) => {
+          const leaf = leaves[index];
+          return (
+            <div
+              key={leaf.id}
+              className={classes.cell}
+              data-placeholder=""
+              data-align={leaf.def.align}
+              data-group-start={leaf.groupStart || undefined}
+              style={columnGeometry(index)}
+            >
+              {[...Array(lines).keys()].map((line) => (
+                <span
+                  key={line}
+                  className={classes.placeholder}
+                  style={
+                    {
+                      "--data-grid-placeholder-w": placeholderWidth(row, index, line),
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </div>
+          );
+        })}
+    </div>
+  ));
+}
+
+/** Rows of bars in the columns' shape while the grid loads with no rows; hidden from screen readers. */
+export function PlaceholderRows({
   count,
   rowHeight,
   lines,
-}: Pick<RowShared, "core" | "classes" | "renderedColumns" | "gutter"> & {
+  ...shape
+}: PlaceholderShape & {
   count: number;
   rowHeight: number | undefined;
   lines: number;
 }) {
-  const { leaves } = core.columns;
+  const { classes } = shape;
   return (
     <div
       className={classes.placeholderRows}
@@ -454,45 +540,58 @@ export function PlaceholderRows({
           className={classes.row}
           style={{ top: rowsSize(row, rowHeight), height: rowsSize(1, rowHeight) }}
         >
-          {REGIONS.map((region) => (
-            <div
-              key={region}
-              {...regionProps(classes, region)}
-            >
-              {region === "left" && gutter && <div className={classes.gutter} />}
-              {renderedColumns
-                .filter((index) => leaves[index]?.region === region)
-                .map((index) => {
-                  const leaf = leaves[index];
-                  return (
-                    <div
-                      key={leaf.id}
-                      className={classes.cell}
-                      data-placeholder=""
-                      data-align={leaf.def.align}
-                      data-group-start={leaf.groupStart || undefined}
-                      style={columnGeometry(index)}
-                    >
-                      {[...Array(lines).keys()].map((line) => (
-                        <span
-                          key={line}
-                          className={classes.placeholder}
-                          style={
-                            {
-                              "--data-grid-placeholder-w": placeholderWidth(row, index, line),
-                            } as CSSProperties
-                          }
-                        />
-                      ))}
-                    </div>
-                  );
-                })}
-            </div>
-          ))}
+          <PlaceholderCells
+            {...shape}
+            row={row}
+            lines={lines}
+          />
         </div>
       ))}
     </div>
   );
+}
+
+const FAILED_CHANNELS = [GRID_CHANNELS.rows, GRID_CHANNELS.window, GRID_CHANNELS.geometry];
+
+/** Over each block of rows a `rowLoader` failed to load, a banner held at the top of what shows of it. */
+export function FailedRowBlocks({
+  core,
+  classes,
+  label,
+  retryLabel,
+}: {
+  core: AnyGridCore;
+  classes: DataGridClasses;
+  label: string;
+  retryLabel: string;
+}) {
+  useChannels(core, FAILED_CHANNELS);
+  const { start, end } = core.rowWindowRange;
+  return core.failedRowRanges(start, end).map((range) => (
+    <div
+      key={range.start}
+      className={classes.failedBlock}
+      style={{
+        top: core.rowTop(range.start),
+        height: core.rowsHeight(range.start, range.end - range.start),
+      }}
+    >
+      <div
+        className={classes.failedBanner}
+        aria-hidden="true"
+      >
+        {label}
+        <Button
+          size="xs"
+          variant="outline"
+          tabIndex={-1}
+          onClick={() => core.retryRows(range.start)}
+        >
+          {retryLabel}
+        </Button>
+      </div>
+    </div>
+  ));
 }
 
 const STICKY_CHANNELS = [GRID_CHANNELS.sticky];

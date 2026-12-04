@@ -116,6 +116,7 @@ export function useGridApi(
         return position !== null && core.editing.startCell(position);
       },
       renameHeader: (columnId) => core.editing.startHeader(columnId),
+      reloadRows: () => core.reloadRows(),
     }),
     [core, scroller, autosize, labels, announce],
   );

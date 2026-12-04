@@ -2705,6 +2705,12 @@ export const stories = {
     title: "Data/DataGrid",
     tags: [],
   },
+  "data-datagrid--lazy-rows": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "LazyRows",
+    title: "Data/DataGrid",
+    tags: [],
+  },
   "data-datagrid--phone": {
     file: "packages/data-grid/src/react/DataGrid.stories.tsx",
     exportName: "Phone",
@@ -2732,6 +2738,12 @@ export const stories = {
   "data-datagrid--reorder-tree": {
     file: "packages/data-grid/src/react/DataGrid.stories.tsx",
     exportName: "ReorderTree",
+    title: "Data/DataGrid",
+    tags: [],
+  },
+  "data-datagrid--row-block-states": {
+    file: "packages/data-grid/src/react/DataGrid.stories.tsx",
+    exportName: "RowBlockStates",
     title: "Data/DataGrid",
     tags: [],
   },

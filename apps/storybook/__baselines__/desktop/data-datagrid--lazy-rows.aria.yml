@@ -1,0 +1,136 @@
+- grid "Panel":
+  - rowgroup:
+    - row "Respondent Country Age Satisfaction Completed":
+      - columnheader "Respondent"
+      - columnheader "Country"
+      - columnheader "Age"
+      - columnheader "Satisfaction"
+      - columnheader "Completed"
+  - rowgroup:
+    - row /R000001 United Kingdom \d+ Very unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000001"
+      - gridcell "United Kingdom"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000002 France \d+ Very unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000002"
+      - gridcell "France"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000003 Germany \d+ Very unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000003"
+      - gridcell "Germany"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000004 Spain \d+ Unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000004"
+      - gridcell "Spain"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000005 Italy \d+ Unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000005"
+      - gridcell "Italy"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000006 Poland \d+ Unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000006"
+      - gridcell "Poland"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000007 United Kingdom \d+ Neutral \d+-\d+-\d+/:
+      - rowheader "R000007"
+      - gridcell "United Kingdom"
+      - gridcell /\d+/
+      - gridcell "Neutral"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000008 France \d+ Neutral \d+-\d+-\d+/:
+      - rowheader "R000008"
+      - gridcell "France"
+      - gridcell /\d+/
+      - gridcell "Neutral"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000009 Germany \d+ Neutral \d+-\d+-\d+/:
+      - rowheader "R000009"
+      - gridcell "Germany"
+      - gridcell /\d+/
+      - gridcell "Neutral"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000010 Spain \d+ Satisfied \d+-\d+-\d+/:
+      - rowheader "R000010"
+      - gridcell "Spain"
+      - gridcell /\d+/
+      - gridcell "Satisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000011 Italy \d+ Satisfied \d+-\d+-\d+/:
+      - rowheader "R000011"
+      - gridcell "Italy"
+      - gridcell /\d+/
+      - gridcell "Satisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000012 Poland \d+ Satisfied \d+-\d+-\d+/:
+      - rowheader "R000012"
+      - gridcell "Poland"
+      - gridcell /\d+/
+      - gridcell "Satisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000013 United Kingdom \d+ Very satisfied \d+-\d+-\d+/:
+      - rowheader "R000013"
+      - gridcell "United Kingdom"
+      - gridcell /\d+/
+      - gridcell "Very satisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000014 France \d+ Very satisfied \d+-\d+-\d+/:
+      - rowheader "R000014"
+      - gridcell "France"
+      - gridcell /\d+/
+      - gridcell "Very satisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000015 Germany \d+ Very satisfied \d+-\d+-\d+/:
+      - rowheader "R000015"
+      - gridcell "Germany"
+      - gridcell /\d+/
+      - gridcell "Very satisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000016 Spain \d+ Very unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000016"
+      - gridcell "Spain"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000017 Italy \d+ Very unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000017"
+      - gridcell "Italy"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000018 Poland \d+ Very unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000018"
+      - gridcell "Poland"
+      - gridcell /\d+/
+      - gridcell "Very unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000019 United Kingdom \d+ Unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000019"
+      - gridcell "United Kingdom"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000020 France \d+ Unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000020"
+      - gridcell "France"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+    - row /R000021 Germany \d+ Unsatisfied \d+-\d+-\d+/:
+      - rowheader "R000021"
+      - gridcell "Germany"
+      - gridcell /\d+/
+      - gridcell "Unsatisfied"
+      - gridcell /\d+-\d+-\d+/
+- status
