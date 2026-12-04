@@ -2459,6 +2459,12 @@ export const stories = {
     title: "Components/TreeView",
     tags: [],
   },
+  "components-treeview--neutral-selection": {
+    file: "packages/ui/src/components/Tree/TreeView.stories.tsx",
+    exportName: "NeutralSelection",
+    title: "Components/TreeView",
+    tags: [],
+  },
   "components-treeview--sizes": {
     file: "packages/ui/src/components/Tree/TreeView.stories.tsx",
     exportName: "Sizes",
@@ -2468,12 +2474,6 @@ export const stories = {
   "components-treeview--sticky-branches": {
     file: "packages/ui/src/components/Tree/TreeView.stories.tsx",
     exportName: "StickyBranches",
-    title: "Components/TreeView",
-    tags: [],
-  },
-  "components-treeview--tinted-selection": {
-    file: "packages/ui/src/components/Tree/TreeView.stories.tsx",
-    exportName: "TintedSelection",
     title: "Components/TreeView",
     tags: [],
   },

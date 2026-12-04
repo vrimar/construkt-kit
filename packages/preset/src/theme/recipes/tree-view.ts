@@ -288,7 +288,7 @@ export const treeView = defineSlotRecipe({
   defaultVariants: {
     size: "md",
     actionsVisibility: "always",
-    selection: "neutral",
+    selection: "tint",
   },
   variants: {
     selection: {

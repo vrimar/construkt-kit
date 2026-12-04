@@ -503,6 +503,18 @@ Give the app `<meta name="viewport" content="width=device-width, initial-scale=1
 `viewport-fit=cover` lets sheets and `ActionBar` pad for the home indicator. Leave out `maximum-scale` and
 `user-scalable=no`: they block pinch zoom, and 16px inputs no longer need them.
 
+#### Upgrading from 0.17
+
+Colour follows the role, not the container: neutral for structure and secondary actions, the brand palette for the
+primary action and for anything checked, selected, focused or in progress. Screenshot tests change.
+
+- A solid `Button` (the default variant) is brand instead of slate. `surface`, `subtle`, `outline` and `plain` stay
+  neutral. Pass `colorPalette="neutral"` where a slate solid button is wanted
+- A `Card` no longer recolours what it holds: a checkbox, switch, radio, slider, progress bar, tab indicator, link or
+  focus ring inside a card is brand, as it is on the page. `colorPalette` on a `Card` no longer tints the card itself;
+  set `bg` instead
+- `TreeView` marks its selected row with the brand tint by default. `selection="neutral"` keeps the grey row
+
 #### Upgrading from 0.15
 
 - `whenOverlaysSettle` is gone: call what it wrapped directly. A closing modal no longer keeps the page inert while it

@@ -162,7 +162,7 @@ export const WithCustomRender = meta.story({
   ),
 });
 
-export const TintedSelection = meta.story({
+export const NeutralSelection = meta.story({
   render: () => (
     <Box
       maxW="320px"
@@ -173,7 +173,7 @@ export const TintedSelection = meta.story({
     >
       <FileTree
         nodes={nodes}
-        selection="tint"
+        selection="neutral"
         defaultExpandedValue={["src", "components"]}
         defaultSelectedValue={["input"]}
         renderNode={renderWithIcons}

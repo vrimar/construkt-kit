@@ -48,7 +48,6 @@ export const button = defineRecipe({
       },
     },
     focusVisibleRing: "outside",
-    colorPalette: "neutral",
     ...touchHitArea(),
   },
   defaultVariants: {
@@ -68,6 +67,7 @@ export const button = defineRecipe({
         },
       },
       surface: {
+        colorPalette: "neutral",
         bg: "colorPalette.surface.bg",
         borderWidth: "1px",
         borderColor: "colorPalette.surface.border",
@@ -90,6 +90,7 @@ export const button = defineRecipe({
         },
       },
       subtle: {
+        colorPalette: "neutral",
         bg: "colorPalette.subtle.bg",
         color: "colorPalette.subtle.fg",
         _hover: {
@@ -112,6 +113,7 @@ export const button = defineRecipe({
         },
       },
       outline: {
+        colorPalette: "neutral",
         borderWidth: "1px",
         borderColor: "colorPalette.outline.border",
         color: "colorPalette.outline.fg",
@@ -136,6 +138,7 @@ export const button = defineRecipe({
         },
       },
       plain: {
+        colorPalette: "neutral",
         color: "colorPalette.plain.fg",
         _hover: {
           bg: "colorPalette.plain.bg.hover",

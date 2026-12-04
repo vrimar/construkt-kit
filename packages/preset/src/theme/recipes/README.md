@@ -53,6 +53,10 @@ Compound variants are not a substitute: a recipe with `compoundVariants` rejects
 All variant tokens reference `colorPalette.*` so consumers control color via the `colorPalette` prop.
 Form controls (Input, Textarea) default to `neutral.*` tokens; use the `colored` variant for colorPalette-aware styling.
 
+A palette cascades to everything inside the element that sets it, so a container recipe (Card) never sets one: it
+paints its chrome with `neutral.*` directly, and the controls it holds keep the page's palette. Button's `solid`
+variant takes the inherited palette (`brand`); its other variants set `neutral`.
+
 ## neutral tokens
 
 Recipes use `neutral.*` (not `gray.*`) for default chrome — control surfaces, borders, backgrounds.

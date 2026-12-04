@@ -28,22 +28,31 @@ export const preset = createConstruktKitPreset({
   (`"white"` or `"ink"`) or pick another key.
 - There are no raw ramp steps (`brand.500`): use the roles below.
 
-| Role                                                  | Use                                                                                |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `bg`, `bg.subtle`, `bg.muted`                         | Page and container backgrounds                                                     |
-| `bg.hover`                                            | Hovered or highlighted rows: list, tree, table, menu and listbox items             |
-| `bg.emphasized`                                       | Selected rows; with `selection="tint"`, `colorPalette.subtle.bg` and `plain.fg`    |
-| `fg`, `fg.muted`                                      | Body text, secondary text — pass on every surface                                  |
-| `fg.subtle`                                           | Placeholders, hints, captions — never on `bg.emphasized` or a pressed/checked tint |
-| `border`                                              | Dividers and card edges                                                            |
-| `border.control`                                      | Edges of inputs, checkboxes, radios and switches; same as `neutral.outline.border` |
-| `colorPalette.{solid,surface,subtle,outline,plain}.*` | Component variants; `outline.bg.*` and `plain.bg.*` are translucent overlays       |
-| `colorPalette.fg`                                     | Accent text and marks                                                              |
-| `colorPalette.control`                                | Tinted control edges and soft ranges; 3:1 on the page and on `subtle.bg` tracks    |
-| `colorPalette.focusRing`                              | Focus rings, set globally                                                          |
-| `danger`, `warning`, `success`, `info`                | Status palettes; `fg.error`/`border.error` etc. for form states                    |
+| Role                                                  | Use                                                                                     |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `bg`, `bg.subtle`, `bg.muted`                         | Page and container backgrounds                                                          |
+| `bg.hover`                                            | Hovered or highlighted rows: list, tree, table, menu and listbox items                  |
+| `bg.emphasized`                                       | Selected tree rows with `selection="neutral"`; tinted rows use `colorPalette.subtle.bg` |
+| `fg`, `fg.muted`                                      | Body text, secondary text — pass on every surface                                       |
+| `fg.subtle`                                           | Placeholders, hints, captions — never on `bg.emphasized` or a pressed/checked tint      |
+| `border`                                              | Dividers and card edges                                                                 |
+| `border.control`                                      | Edges of inputs, checkboxes, radios and switches; same as `neutral.outline.border`      |
+| `colorPalette.{solid,surface,subtle,outline,plain}.*` | Component variants; `outline.bg.*` and `plain.bg.*` are translucent overlays            |
+| `colorPalette.fg`                                     | Accent text and marks                                                                   |
+| `colorPalette.control`                                | Tinted control edges and soft ranges; 3:1 on the page and on `subtle.bg` tracks         |
+| `colorPalette.focusRing`                              | Focus rings, set globally                                                               |
+| `danger`, `warning`, `success`, `info`                | Status palettes; `fg.error`/`border.error` etc. for form states                         |
 
 Tracks (slider, progress) sit on `subtle.bg`, the step every solid fill is guaranteed 3:1 against.
+
+## Upgrading from 0.13
+
+- Pair it with ui 0.18, whose "Upgrading from 0.17" lists what shows in components
+- `button`'s `solid` variant takes the palette it inherits, `brand` unless a scope sets another; `surface`, `subtle`,
+  `outline` and `plain` set `neutral`. The base no longer sets a palette
+- `card` sets no palette, so controls inside it inherit the page's. Its variants paint with `neutral.surface.bg` and
+  `neutral.subtle.bg` directly
+- `treeView` defaults to `selection: "tint"`; `selection: "neutral"` keeps `bg.emphasized` rows
 
 ## Upgrading from 0.12
 
