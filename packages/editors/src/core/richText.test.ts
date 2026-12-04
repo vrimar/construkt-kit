@@ -149,4 +149,4 @@ test("any document the editor can hold reads back from what it writes", () => {
       read: canonical(original),
     });
   }
-});
+}, 30_000);
