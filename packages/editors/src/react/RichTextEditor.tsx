@@ -3,6 +3,7 @@ import {
   Menu,
   PromptPopover,
   Toolbar,
+  TooltipIconButton,
   useFieldControl,
   useLatestRef,
 } from "@construkt-kit/ui";
@@ -294,25 +295,26 @@ export function RichTextEditor({
           aria-label={labels.toolbar}
           className={classes.toolbar}
         >
-          <IconButton
+          <TooltipIconButton
             size="xs"
             variant="plain"
-            aria-label={labels.bold}
+            label={labels.bold}
             aria-pressed={state?.bold ?? false}
             disabled={toolbarDisabled}
             icon={<BoldIcon />}
             onClick={() => run((chain) => chain.toggleBold())}
           />
-          <IconButton
+          <TooltipIconButton
             size="xs"
             variant="plain"
-            aria-label={labels.italic}
+            label={labels.italic}
             aria-pressed={state?.italic ?? false}
             disabled={toolbarDisabled}
             icon={<ItalicIcon />}
             onClick={() => run((chain) => chain.toggleItalic())}
           />
           <PromptPopover
+            tooltip={labels.link}
             title={labels.linkTitle}
             defaultValue={state?.href ?? ""}
             placeholder="https://"
@@ -329,10 +331,10 @@ export function RichTextEditor({
             />
           </PromptPopover>
           {state?.link && (
-            <IconButton
+            <TooltipIconButton
               size="xs"
               variant="plain"
-              aria-label={labels.removeLink}
+              label={labels.removeLink}
               disabled={toolbarDisabled}
               icon={<UnlinkIcon />}
               onClick={() => run((chain) => chain.extendMarkRange("link").unsetLink())}
@@ -347,6 +349,7 @@ export function RichTextEditor({
                 }
               >
                 <Menu.Trigger
+                  tooltip={labels.insertPlaceholder}
                   disabled={toolbarDisabled}
                   render={
                     <IconButton
