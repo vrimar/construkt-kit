@@ -132,6 +132,7 @@ export const CalendarContent = ({ props }: { props: CalendarProps<CalendarMode> 
                     size="sm"
                     value={calendar.time}
                     hourCycle={hourCycle}
+                    locale={props.locale}
                     disabled={disabled}
                     readOnly={readOnly}
                     onValueChange={(time) => calendar.setTime(time)}

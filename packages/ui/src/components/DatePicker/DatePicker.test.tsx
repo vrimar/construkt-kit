@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setupUser, settle, useFakeTime } from "../../_shared/fakeTime";
 import { mockMatchMedia, viewportWidth } from "../../_shared/matchMedia";
+import { LocaleProvider } from "../LocaleProvider";
 import { Calendar } from "./Calendar";
 import { DatePicker } from "./DatePicker";
 import { DatePickerSelect } from "./DatePickerSelect";
@@ -138,6 +139,23 @@ describe("DatePicker", () => {
     await user.click(day);
 
     expect(triggerOf(container).textContent).toBe(iso);
+  });
+
+  it("lays out its time field in its own locale, not the LocaleProvider's", () => {
+    render(
+      <LocaleProvider locale="en-US">
+        <DatePicker
+          granularity="minute"
+          locale="de-DE"
+          defaultOpen
+          defaultValue={parseDateTime("2026-10-12T14:30")}
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole("spinbutton", { name: "hour" }).getAttribute("aria-valuetext")).toBe(
+      "14",
+    );
   });
 
   describe("on phones", () => {

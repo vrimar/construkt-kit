@@ -56,6 +56,8 @@ export interface TimeFieldProps extends Omit<StyledRootProps, "defaultValue" | "
   minuteStep?: number | undefined;
   disabled?: boolean | undefined;
   readOnly?: boolean | undefined;
+  /** Orders the segments and picks the clock in this locale instead of the `LocaleProvider`'s. */
+  locale?: string | undefined;
   translations?: TimeFieldTranslations | undefined;
 }
 
@@ -114,10 +116,12 @@ export function TimeField({
   minuteStep = 1,
   disabled = false,
   readOnly = false,
+  locale: localeProp,
   translations,
   ...props
 }: TimeFieldProps) {
-  const { locale } = useLocale();
+  const context = useLocale();
+  const locale = localeProp ?? context.locale;
   const field = useFieldContext();
   const { twelve, parts, am, pm } = localeParts(locale, hourCycle);
   const controlled = value !== undefined;
