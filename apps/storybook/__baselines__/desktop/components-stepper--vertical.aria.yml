@@ -1,0 +1,7 @@
+- list "Project stage":
+  - listitem: Brief , finished 3 Mar
+  - listitem: /Questionnaire , finished \d+ Mar/
+  - listitem: Soft launch , not needed
+  - listitem: /Fieldwork \d+ of \d+ completes/
+  - listitem: Analysis , to do
+  - listitem: Report , to do

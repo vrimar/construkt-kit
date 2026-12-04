@@ -2105,6 +2105,18 @@ export const stories = {
     title: "Components/Stat",
     tags: [],
   },
+  "components-stepper--lifecycle": {
+    file: "packages/ui/src/components/Stepper/Stepper.stories.tsx",
+    exportName: "Lifecycle",
+    title: "Components/Stepper",
+    tags: [],
+  },
+  "components-stepper--vertical": {
+    file: "packages/ui/src/components/Stepper/Stepper.stories.tsx",
+    exportName: "Vertical",
+    title: "Components/Stepper",
+    tags: [],
+  },
   "components-switch--checked": {
     file: "packages/ui/src/components/Switch/Switch.stories.tsx",
     exportName: "Checked",

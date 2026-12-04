@@ -61,6 +61,7 @@ import { spinner } from "./spinner";
 import { splitButton } from "./split-button";
 import { splitter } from "./splitter";
 import { stat } from "./stat";
+import { stepper } from "./stepper";
 import { switchRecipe } from "./switch";
 import { table } from "./table";
 import { tabs } from "./tabs";
@@ -145,6 +146,7 @@ export const slotRecipes = {
   sparkline,
   splitter,
   stat,
+  stepper,
   switchRecipe,
   table,
   tabs,

@@ -44,7 +44,7 @@ cards moved across lists; `getExternalData` also hands native data to `dataTrans
 
 **Date Pickers:** `Calendar`, `DatePicker`, `DatePickerSelect`
 
-**Navigation & Text:** `Link`, `Tabs`, `Accordion`, `Breadcrumb`, `Menu`, `NavRail`, `Text`, `Heading`, `Span`, `SearchHighlight`, `useHighlight`
+**Navigation & Text:** `Stepper` (read-only lifecycle steps: `done`, `current`, `upcoming`, `skipped`; `orientation` takes responsive values), `Link`, `Tabs`, `Accordion`, `Breadcrumb`, `Menu`, `NavRail`, `Text`, `Heading`, `Span`, `SearchHighlight`, `useHighlight`
 
 **QR codes:** `QrCode` — `Root` (`value`, `label`, `logo`, `level`, `quietZone`), `Image`, `DownloadTrigger` (`format="png" | "svg"`, `fileName`, `pixels`); drawn as SVG by `qrcode.react`, black on white in both modes, logo inlined into downloads (fetched, so another origin must allow CORS)
 

@@ -76,6 +76,7 @@ export * from "./Sparkline";
 export * from "./Spinner";
 export * from "./Splitter";
 export * from "./Stat";
+export * from "./Stepper";
 export * from "./Switch";
 export * from "./Table";
 export * from "./Tabs";
