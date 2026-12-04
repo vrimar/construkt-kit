@@ -61,6 +61,9 @@ function packageNameOf(specifier) {
   return PACKAGE_NAME.test(name) ? name : null;
 }
 
+const typesPackageOf = (name) =>
+  name.startsWith("@") ? `@types/${name.slice(1).replace("/", "__")}` : `@types/${name}`;
+
 const packages = workspaces();
 const problems = [];
 
@@ -112,7 +115,8 @@ for (const { dir, path: abs, manifest: pkg } of packages) {
     }
   }
   for (const name of imported) {
-    if (!declared.has(name) && !ASSUMED_USED.has(name)) {
+    const typesOnly = !valueImported.has(name) && declared.has(typesPackageOf(name));
+    if (!declared.has(name) && !typesOnly && !ASSUMED_USED.has(name)) {
       problems.push(`${dir}: imports "${name}" without declaring it`);
     }
   }
