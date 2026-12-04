@@ -53,6 +53,7 @@ import { segmentGroup } from "./segment-group";
 import { skeleton } from "./skeleton";
 import { slider } from "./slider";
 import { sortable } from "./sortable";
+import { sparkline } from "./sparkline";
 import { spinner } from "./spinner";
 import { splitButton } from "./split-button";
 import { splitter } from "./splitter";
@@ -133,6 +134,7 @@ export const slotRecipes = {
   segmentGroup,
   slider,
   sortable,
+  sparkline,
   splitter,
   stat,
   switchRecipe,

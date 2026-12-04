@@ -1955,6 +1955,30 @@ export const stories = {
     title: "Components/Span",
     tags: [],
   },
+  "components-sparkline--edge-cases": {
+    file: "packages/ui/src/components/Sparkline/Sparkline.stories.tsx",
+    exportName: "EdgeCases",
+    title: "Components/Sparkline",
+    tags: [],
+  },
+  "components-sparkline--in-stat": {
+    file: "packages/ui/src/components/Sparkline/Sparkline.stories.tsx",
+    exportName: "InStat",
+    title: "Components/Sparkline",
+    tags: [],
+  },
+  "components-sparkline--sizes": {
+    file: "packages/ui/src/components/Sparkline/Sparkline.stories.tsx",
+    exportName: "Sizes",
+    title: "Components/Sparkline",
+    tags: [],
+  },
+  "components-sparkline--variants": {
+    file: "packages/ui/src/components/Sparkline/Sparkline.stories.tsx",
+    exportName: "Variants",
+    title: "Components/Sparkline",
+    tags: [],
+  },
   "components-spinner--default": {
     file: "packages/ui/src/components/Spinner/Spinner.stories.tsx",
     exportName: "Default",

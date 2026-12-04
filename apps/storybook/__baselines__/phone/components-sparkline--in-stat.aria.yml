@@ -1,0 +1,4 @@
+- text: /Completes today \d+/
+- 'img /Completes per day, last \d+ days: \d+ to \d+, low \d+, high \d+/'
+- text: /▲ \d+% Net change \d+/
+- 'img /Net change per week: \d+ to \d+, low -9, high \d+/'

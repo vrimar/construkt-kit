@@ -1,0 +1,9 @@
+- paragraph: line
+- 'img /Completes per day, line: \d+ to \d+, low \d+, high \d+/'
+- 'img /Completes per day, line, emphasis: \d+ to \d+, low \d+, high \d+/'
+- paragraph: area
+- 'img /Completes per day, area: \d+ to \d+, low \d+, high \d+/'
+- 'img /Completes per day, area, emphasis: \d+ to \d+, low \d+, high \d+/'
+- paragraph: bar
+- 'img /Completes per day, bar: \d+ to \d+, low \d+, high \d+/'
+- 'img /Completes per day, bar, emphasis: \d+ to \d+, low \d+, high \d+/'

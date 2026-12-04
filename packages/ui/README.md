@@ -14,6 +14,8 @@
 
 **Data Display:** `DataTable`, `DataTableColumnPicker`, `DataList`, `Badge`, `Tag`, `Avatar`, `Image`, `List`, `Table`, `Stat`, `EmptyState`, `Card`, `Carousel`, `Code`, `DisplayValue`, `Kbd`
 
+**Data marks:** `Sparkline` (`line`, `area` or `bar`; named by `label` plus a summary of first, last, low and high, with the last value marked in `chart.emphasis`)
+
 **Feedback:** `Alert`, `LoadingOverlay`, `Toaster` / `toaster` (`placement` stacks toasts at the `top` or `bottom` of the viewport, centred or at `-start` or `-end`; a bottom placement keeps them off controls along the top), `Progress`, `Skeleton`, `Spinner` (`variant="dots"` for a typing indicator)
 
 **Overlay / Dialog:** `Dialog`, `SubmitDialog`, `DeleteDialog`, `CommandPalette`, `Drawer`, `Sheet`, `Popover`, `ConfirmPopover`, `PromptPopover`, `Tooltip`, `ToggleTip`, `InfoTip`, `HoverCard`

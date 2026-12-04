@@ -1,0 +1,5 @@
+- 'img "No responses yet: no data"'
+- 'img "One response: 7 to 7, low 7, high 7"'
+- 'img "Flat: 5 to 5, low 5, high 5"'
+- 'img "All below zero: -3 to -5, low -8, high -2"'
+- 'img /Custom summary: from \d+% to \d+%/'

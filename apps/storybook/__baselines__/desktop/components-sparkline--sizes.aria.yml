@@ -1,0 +1,18 @@
+- table:
+  - rowgroup:
+    - row "Size Preview":
+      - columnheader "Size"
+      - columnheader "Preview"
+  - rowgroup:
+    - 'row /sm Completes per day, sm: \d+ to \d+, low \d+, high \d+/':
+      - cell "sm"
+      - 'cell /Completes per day, sm: \d+ to \d+, low \d+, high \d+/':
+        - 'img /Completes per day, sm: \d+ to \d+, low \d+, high \d+/'
+    - 'row /md Completes per day, md: \d+ to \d+, low \d+, high \d+/':
+      - cell "md"
+      - 'cell /Completes per day, md: \d+ to \d+, low \d+, high \d+/':
+        - 'img /Completes per day, md: \d+ to \d+, low \d+, high \d+/'
+    - 'row /lg Completes per day, lg: \d+ to \d+, low \d+, high \d+/':
+      - cell "lg"
+      - 'cell /Completes per day, lg: \d+ to \d+, low \d+, high \d+/':
+        - 'img /Completes per day, lg: \d+ to \d+, low \d+, high \d+/'

@@ -69,6 +69,7 @@ export * from "./Skeleton";
 export * from "./Slider";
 export * from "./Sortable";
 export * from "./Span";
+export * from "./Sparkline";
 export * from "./Spinner";
 export * from "./Splitter";
 export * from "./Stat";
