@@ -458,6 +458,9 @@ importers:
 
   packages/docs:
     dependencies:
+      '@construkt-kit/preset':
+        specifier: workspace:^
+        version: link:../preset
       github-slugger:
         specifier: ^2.0.0
         version: 2.0.0

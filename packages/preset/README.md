@@ -7,6 +7,26 @@ conditions, keyframes, animation styles, and global CSS used by `@construkt-kit/
 consumer apps that run Panda CSS, and `createConstruktKitPreset(options)` to build it with
 your own palettes.
 
+## Prose
+
+`proseStyles()` returns the kit's styles for rendered markdown: paragraphs, lists, links, code, quotes, tables,
+images and keys. A package's preset puts them under its own selector in `globalCss`, as docs does for
+`[data-docs-prose]`, and adds the headings and line length its context wants:
+
+```ts
+import { proseStyles } from "@construkt-kit/preset";
+
+export const notesPreset = definePreset({
+  name: "notes",
+  globalCss: {
+    extend: { "[data-notes]": { ...proseStyles(), "& > :where(h2)": { fontSize: "lg" } } },
+  },
+});
+```
+
+They sit in the `base` cascade layer and skip block elements with a class, so a component placed in the prose keeps
+its own styles.
+
 ## Colours
 
 Every colour is generated from one key colour per palette. Each shade is solved to a fixed

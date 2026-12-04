@@ -4,3 +4,4 @@ export {
   construktKitPreset,
   createConstruktKitPreset,
 } from "./preset";
+export { proseStyles } from "./theme/prose";
