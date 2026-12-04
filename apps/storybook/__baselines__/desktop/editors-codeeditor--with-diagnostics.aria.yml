@@ -1,0 +1,3 @@
+- text: Exclusion
+- textbox "Exclusion" [invalid]
+- text: There is no function "sumif".

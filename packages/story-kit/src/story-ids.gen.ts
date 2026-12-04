@@ -2831,6 +2831,36 @@ export const stories = {
     title: "Docs/NavTree",
     tags: [],
   },
+  "editors-codeeditor--multi-line": {
+    file: "packages/editors/src/react/CodeEditor.stories.tsx",
+    exportName: "MultiLine",
+    title: "Editors/CodeEditor",
+    tags: [],
+  },
+  "editors-codeeditor--placeholder": {
+    file: "packages/editors/src/react/CodeEditor.stories.tsx",
+    exportName: "Placeholder",
+    title: "Editors/CodeEditor",
+    tags: [],
+  },
+  "editors-codeeditor--read-only-and-disabled": {
+    file: "packages/editors/src/react/CodeEditor.stories.tsx",
+    exportName: "ReadOnlyAndDisabled",
+    title: "Editors/CodeEditor",
+    tags: [],
+  },
+  "editors-codeeditor--single-line": {
+    file: "packages/editors/src/react/CodeEditor.stories.tsx",
+    exportName: "SingleLine",
+    title: "Editors/CodeEditor",
+    tags: [],
+  },
+  "editors-codeeditor--with-diagnostics": {
+    file: "packages/editors/src/react/CodeEditor.stories.tsx",
+    exportName: "WithDiagnostics",
+    title: "Editors/CodeEditor",
+    tags: [],
+  },
   "editors-markdown--agent-reply": {
     file: "packages/editors/src/react/Markdown.stories.tsx",
     exportName: "AgentReply",

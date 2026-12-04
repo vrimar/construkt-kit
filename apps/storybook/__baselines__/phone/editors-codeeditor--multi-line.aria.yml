@@ -1,0 +1,4 @@
+- text: Derived variable
+- textbox "Derived variable"
+- text: Tab indents. Press Escape, then Tab, to move on.
+- button "Save"

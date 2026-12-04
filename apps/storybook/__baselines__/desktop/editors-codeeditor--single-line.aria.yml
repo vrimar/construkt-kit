@@ -1,0 +1,4 @@
+- text: Show if
+- textbox "Show if"
+- text: Type @ to pick a variable. Enter applies the condition.
+- button "Save"

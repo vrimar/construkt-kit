@@ -1,8 +1,8 @@
 # @construkt-kit/editors
 
-Text components for Construkt Kit apps that need more than an input: `Markdown`, a safe renderer for text people or
-agents wrote. They live outside `@construkt-kit/ui` so its consumers don't install the parsers and editors these
-depend on.
+Text components for Construkt Kit apps that need more than an input: `CodeEditor` on CodeMirror 6, and `Markdown`, a
+safe renderer for text people or agents wrote. They live outside `@construkt-kit/ui` so its consumers don't install the
+parsers and editors these depend on.
 
 ## Setup
 
@@ -17,8 +17,67 @@ import { editorsPreset } from "@construkt-kit/editors/preset";
 export default defineConfig({ designSystem: "@construkt-kit/ui", presets: [editorsPreset] });
 ```
 
-The preset carries the prose rules for `[data-editors-prose]`, built on the preset's `proseStyles()`, and the editors'
-recipes. An app that sets its own `staticCss` must list those recipes in it.
+The preset carries the prose rules for `[data-editors-prose]`, built on the preset's `proseStyles()`, and the
+`codeEditor` recipe. An app that sets its own `staticCss` must list `codeEditor` in it.
+
+`@codemirror/state`, `view`, `language`, `autocomplete`, `lint` and `@lezer/highlight` are peer dependencies: a
+language or completion source the app builds must share their one copy with the editor, since CodeMirror tells its
+extensions apart by identity.
+
+## CodeEditor
+
+```tsx
+import { CodeEditor } from "@construkt-kit/editors";
+
+const completions = [variableCompletions];
+const references = [{ pattern: /@[0-9a-f-]{36}/, label: (ref: string) => `@${nameOf(ref)}` }];
+
+<Field
+  label="Show if"
+  invalid={problems.length > 0}
+  errorText={problems[0]?.message}
+>
+  <CodeEditor
+    singleLine
+    value={condition}
+    onValueChange={setCondition}
+    language={expressionLanguage}
+    completions={completions}
+    diagnostics={problems}
+    atomicTokens={references}
+  />
+</Field>;
+```
+
+The editor brings no grammar: the app supplies what its language needs.
+
+| Prop                                                         | Does                                                                                            |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `value`, `defaultValue`, `onValueChange`                     | Controlled or uncontrolled text; `onValueChange` reports the user's edits, not `value`'s        |
+| `singleLine`, `onSubmit`                                     | One line, like an input: Enter calls `onSubmit`, Tab moves on, pasted line breaks become spaces |
+| `language`                                                   | A Lezer `Language` or `LanguageSupport`, or a `StreamParser`                                    |
+| `completions`                                                | `CompletionSource`s, in place of the language's own                                             |
+| `lint`, `diagnostics`                                        | A checker run after each pause in typing, or its results passed in; offsets into the text       |
+| `atomicTokens`                                               | `{ pattern, label }` rules: each match shows as its label and edits as one unit                 |
+| `minRows`, `maxRows`                                         | Height when empty and before it scrolls, multi-line only. Default 3 and 12                      |
+| `placeholder`, `disabled`, `readOnly`, `invalid`, `required` | As on an input; inside a `Field` its own win                                                    |
+| `extensions`                                                 | Further CodeMirror extensions, such as line numbers                                             |
+| `viewRef`                                                    | The `EditorView`, to focus it or insert text at the cursor                                      |
+
+`language`, `completions`, `lint`, `atomicTokens` and `extensions` are compared by identity: define them outside the
+component or memoise them, or the editor reconfigures on every render.
+
+- **Keyboard.** In a multi-line editor Tab indents and Shift+Tab outdents. Escape then Tab, within two seconds,
+  leaves the editor, as does Ctrl+M (Shift+Alt+M on macOS), which turns Tab capture off until pressed again. A
+  `singleLine` editor never takes Tab. Inside a `Dialog`, Escape also closes the dialog
+- **Atomic tokens.** Store references by id and show them by name: an arrow key steps over a token and Backspace
+  deletes it whole. A match whose `label` returns `null` shows as stored and edits as text, such as a deleted
+  variable's id. Copying copies what is stored
+- **Field.** Inside a `Field` the editor takes its label, helper and error text and states; pressing the label
+  focuses it
+- **Theme.** CodeMirror's styles sit outside Panda's cascade layers, so the recipe sets `--code-editor-*` variables
+  from the kit's tokens and the editor's theme reads them. Highlighting, selection, completions and diagnostics
+  follow dark mode and `colorPalette`
 
 ## Markdown
 

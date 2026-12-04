@@ -1,0 +1,4 @@
+- text: Published condition
+- textbox "Published condition"
+- text: Locked by another editor
+- textbox "Locked by another editor" [disabled]
