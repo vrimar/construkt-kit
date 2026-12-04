@@ -80,6 +80,20 @@ storyTest(
 
 storyTest(
   ["editors-codeeditor--single-line"],
+  "a variable's id typed inside a text literal stays text",
+  async ({ gallery, page }) => {
+    const editor = page.getByRole("textbox", { name: "Show if" });
+    await gallery.press(editor);
+    await page.keyboard.press("End");
+
+    await page.keyboard.type(` or "Asked ${ref("q4")}"`);
+
+    await expect(editor).toHaveText(`@q4 in [1, 2] and not asked(@q7) or "Asked ${ref("q4")}"`);
+  },
+);
+
+storyTest(
+  ["editors-codeeditor--single-line"],
   "pressing the field's label focuses the editor",
   async ({ gallery, page }) => {
     await gallery.press(page.getByText("Show if", { exact: true }));

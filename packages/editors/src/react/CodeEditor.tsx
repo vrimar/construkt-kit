@@ -80,7 +80,10 @@ export interface CodeEditorProps extends Pick<
    * offsets into the text. Use this or `lint`, not both.
    */
   diagnostics?: readonly CodeEditorDiagnostic[] | undefined;
-  /** Stored text shown as a label and edited as one unit, such as `@<uuid>` shown as `@age`. Compared by identity. */
+  /**
+   * Stored text shown as a label and edited as one unit, such as `@<uuid>` shown as `@age`; inside
+   * what the `language` highlights as a string it stays text. Compared by identity.
+   */
   atomicTokens?: readonly AtomicTokenRule[] | undefined;
   placeholder?: string | undefined;
   disabled?: boolean | undefined;

@@ -1,4 +1,4 @@
-import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { HighlightStyle, syntaxHighlighting, syntaxTree } from "@codemirror/language";
 import { EditorState, type Extension, type TransactionSpec, Transaction } from "@codemirror/state";
 import {
   Decoration,
@@ -9,7 +9,7 @@ import {
   type ViewUpdate,
   WidgetType,
 } from "@codemirror/view";
-import { tags as t } from "@lezer/highlight";
+import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";
 
 const v = (name: string) => `var(--code-editor-${name})`;
 
@@ -129,11 +129,28 @@ class TokenWidget extends WidgetType {
   }
 }
 
+const stringLiterals = tagHighlighter([{ tag: t.string, class: "string" }]);
+
+function inStringLiteral(state: EditorState, from: number, to: number) {
+  let inside = false;
+  highlightTree(
+    syntaxTree(state),
+    stringLiterals,
+    () => {
+      inside = true;
+    },
+    from,
+    to,
+  );
+  return inside;
+}
+
 function atomicTokenRule({ pattern, label }: AtomicTokenRule): Extension {
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
   const decorator = new MatchDecorator({
     regexp: new RegExp(pattern.source, flags),
-    decorate(add, from, to, match) {
+    decorate(add, from, to, match, view) {
+      if (inStringLiteral(view.state, from, to)) return;
       const text = label(match[0]);
       if (text != null)
         add(from, to, Decoration.replace({ widget: new TokenWidget(text, match[0]) }));
@@ -146,7 +163,11 @@ function atomicTokenRule({ pattern, label }: AtomicTokenRule): Extension {
         this.decorations = decorator.createDeco(view);
       }
       update(update: ViewUpdate) {
-        this.decorations = decorator.updateDeco(update, this.decorations);
+        // A parse can make text a string literal outside the lines a change touched.
+        this.decorations =
+          syntaxTree(update.state) === syntaxTree(update.startState)
+            ? decorator.updateDeco(update, this.decorations)
+            : decorator.createDeco(update.view);
       }
     },
     {
@@ -158,7 +179,10 @@ function atomicTokenRule({ pattern, label }: AtomicTokenRule): Extension {
   return plugin;
 }
 
-/** Shows each rule's matches as their labels, moved over and deleted as one unit. */
+/**
+ * Shows each rule's matches as their labels, moved over and deleted as one unit, except inside
+ * what the language highlights as a string.
+ */
 export function atomicTokens(rules: readonly AtomicTokenRule[]): Extension {
   return rules.map(atomicTokenRule);
 }
