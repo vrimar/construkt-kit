@@ -1,3 +1,4 @@
+import { jsdomSetup } from "@construkt-kit/story-kit/vitest";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -8,6 +9,14 @@ export default defineConfig({
           name: "core",
           environment: "node",
           include: ["src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "unit",
+          environment: "jsdom",
+          include: ["src/**/*.test.tsx"],
+          setupFiles: [jsdomSetup],
         },
       },
       {

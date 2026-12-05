@@ -64,7 +64,8 @@ export interface CodeEditorProps extends Pick<
   onValueChange?: ((value: string) => void) | undefined;
   /**
    * One line, like an input: Enter and Mod-Enter call `onSubmit`, Tab moves on, and pasted line
-   * breaks become spaces. Otherwise Tab indents, and Escape then Tab leaves the editor.
+   * breaks become spaces, while one already in the text shows as ↵. Otherwise Tab indents, and
+   * Escape then Tab leaves the editor.
    */
   singleLine?: boolean | undefined;
   /** Called with the text when Enter is pressed in a `singleLine` editor and no completion is open. */
@@ -151,6 +152,8 @@ function replaceChanged(view: EditorView, next: string) {
       insert: next.slice(start, next.length - end),
     },
     annotations: external.of(true),
+    // Shows the parent's text as is: a filter, such as singleLine's, would rewrite it.
+    filter: false,
   });
 }
 

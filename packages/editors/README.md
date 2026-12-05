@@ -74,6 +74,8 @@ component or memoise them, or the editor reconfigures on every render.
 - **Atomic tokens.** Store references by id and show them by name: an arrow key steps over a token and Backspace
   deletes it whole. A match whose `label` returns `null` shows as stored and edits as text, such as a deleted
   variable's id, as does a match inside what the `language` highlights as a string. Copying copies what is stored
+- **Line breaks.** A `singleLine` editor keeps a line break already in its text, such as one in a `value` set from
+  outside, and shows it as ↵, which an arrow key steps over and Backspace deletes whole
 - **Field.** Inside a `Field` the editor takes its label, helper and error text and states; pressing the label
   focuses it
 - **Theme.** CodeMirror's styles sit outside Panda's cascade layers, so the recipe sets `--code-editor-*` variables

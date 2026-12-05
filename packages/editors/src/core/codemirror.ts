@@ -1,5 +1,5 @@
 import { HighlightStyle, syntaxHighlighting, syntaxTree } from "@codemirror/language";
-import { EditorState, type Extension, type TransactionSpec, Transaction } from "@codemirror/state";
+import { EditorState, type Extension, StateField, type Text } from "@codemirror/state";
 import {
   Decoration,
   type DecorationSet,
@@ -32,6 +32,7 @@ export const editorTheme: Extension = EditorView.theme({
     borderRadius: v("token-radius"),
     paddingInline: "0.125em",
   },
+  ".cm-line-break": { color: v("muted") },
   ".cm-tooltip": {
     backgroundColor: v("popup-bg"),
     color: v("fg"),
@@ -187,20 +188,53 @@ export function atomicTokens(rules: readonly AtomicTokenRule[]): Extension {
   return rules.map(atomicTokenRule);
 }
 
-/** Keeps the document on one line: inserted line breaks become spaces. */
-export const singleLine: Extension = EditorState.transactionFilter.of((tr) => {
-  if (!tr.docChanged || tr.newDoc.lines === 1) return tr;
-  const changes: { from: number; to: number; insert: string }[] = [];
-  tr.changes.iterChanges((from, to, _fromB, _toB, inserted) => {
-    changes.push({ from, to, insert: inserted.sliceString(0, inserted.length, " ") });
+const insertedBreaksAsSpaces = EditorState.transactionFilter.of((tr) => {
+  const spaces: { from: number; to: number; insert: string }[] = [];
+  tr.changes.iterChanges((_fromA, _toA, fromB, _toB, inserted) => {
+    for (let line = 1; line < inserted.lines; line++) {
+      const at = fromB + inserted.line(line).to;
+      spaces.push({ from: at, to: at + 1, insert: " " });
+    }
   });
-  const userEvent = tr.annotation(Transaction.userEvent);
-  const spec: TransactionSpec = {
-    changes,
-    effects: tr.effects,
-    scrollIntoView: tr.scrollIntoView,
-    ...(tr.selection ? { selection: tr.selection } : {}),
-    ...(userEvent ? { userEvent } : {}),
-  };
-  return spec;
+  return spaces.length === 0 ? tr : [tr, { changes: spaces, sequential: true }];
 });
+
+class LineBreakWidget extends WidgetType {
+  override eq() {
+    return true;
+  }
+
+  toDOM() {
+    const element = document.createElement("span");
+    element.className = "cm-line-break";
+    element.textContent = "↵";
+    return element;
+  }
+}
+
+const lineBreak = Decoration.replace({ widget: new LineBreakWidget() });
+
+function lineBreakDecorations(doc: Text): DecorationSet {
+  const ranges = [];
+  for (let line = 1; line < doc.lines; line++) {
+    const end = doc.line(line).to;
+    ranges.push(lineBreak.range(end, end + 1));
+  }
+  return Decoration.set(ranges);
+}
+
+const lineBreaks = StateField.define<DecorationSet>({
+  create: (state) => lineBreakDecorations(state.doc),
+  update: (decorations, tr) => (tr.docChanged ? lineBreakDecorations(tr.newDoc) : decorations),
+  // Only decorations provided directly, not by a view plugin, may replace a line break.
+  provide: (field) => [
+    EditorView.decorations.from(field),
+    EditorView.atomicRanges.of((view) => view.state.field(field)),
+  ],
+});
+
+/**
+ * Keeps the editor on one line: inserted line breaks become spaces, and one already in the text
+ * shows as ↵, moved over and deleted as one unit.
+ */
+export const singleLine: Extension = [insertedBreaksAsSpaces, lineBreaks];
