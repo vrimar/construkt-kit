@@ -1,6 +1,7 @@
 # @construkt-kit/utils
 
-Stateless, framework-agnostic utilities shared across Construkt Kit frontend apps.
+Stateless, framework-agnostic utilities shared across Construkt Kit frontend apps. An app's bundle carries only the
+modules it imports from: `buildQueryString` brings neither dayjs, which `date` uses, nor Zod, which `validation` uses.
 
 ## Exports
 
