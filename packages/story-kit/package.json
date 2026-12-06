@@ -2,12 +2,13 @@
   "name": "@construkt-kit/story-kit",
   "version": "0.1.0",
   "private": true,
-  "description": "Storybook preview, story gallery, Playwright story-test harness and Vitest browser harness for Construkt Kit",
+  "description": "Storybook preview, story gallery, Playwright story-test harness, Vitest browser harness and bundle check for Construkt Kit",
   "bin": {
     "story-kit": "./src/bin/story-kit.ts"
   },
   "type": "module",
   "exports": {
+    "./bundle": "./src/bundle.ts",
     "./gallery-protocol": "./src/gallery-protocol.ts",
     "./paths": "./src/paths.ts",
     "./preview": "./src/preview.tsx",
@@ -32,6 +33,7 @@
     "inter-ui": "^4.1.1",
     "pngjs": "^7.0.0",
     "storybook": "catalog:",
+    "vite": "^8.3.8",
     "vitest": "catalog:"
   },
   "devDependencies": {
@@ -41,8 +43,7 @@
     "@types/react-dom": "^19.3.0",
     "playwright": "catalog:",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "vite": "^8.3.8"
+    "react-dom": "^19.3.1"
   },
   "peerDependencies": {
     "react": "^19.3.0",

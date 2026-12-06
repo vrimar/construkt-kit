@@ -182,3 +182,11 @@ export default defineConfig({
   (`@construkt-kit/testing`'s `touchDrag`); it drives touches through the DevTools protocol, so call it only in `touch`
 - `jsdomSetup` installs `@construkt-kit/config/vitest`'s DOM polyfills and a `matchMedia` that matches nothing, and
   registers `cleanup`
+
+## Bundle checks
+
+`bundledModules(packageRoot, name, { external })` from `@construkt-kit/story-kit/bundle` builds with Vite, as an app
+would, a module that imports only `name` from the package's built `dist`, and lists what the bundle holds: each
+dependency by its package name, every other module by its path from the package root. A package's
+`test/bundle.test.ts` uses it to check that importing one export leaves the rest of the package, and the dependencies
+only the rest uses, out of an app's bundle.
