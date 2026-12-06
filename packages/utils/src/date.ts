@@ -2,6 +2,8 @@ import dayjs from "dayjs";
 // dayjs has no exports map, so Node ESM needs the file extension.
 import calendar from "dayjs/plugin/calendar.js";
 
+import { formatIsoDate } from "./iso-date";
+
 /** Treat an offset-less timestamp string as UTC; a date-only string stays a local calendar date. */
 const asUtc = (date: string | Date) => {
   if (typeof date !== "string" || !/\d[T ]\d/.test(date) || /z$/i.test(date)) return date;
@@ -44,17 +46,6 @@ export const formatDateRelative = (date: string | Date) => {
     lastWeek: "MMM D [at] h:mm A",
     sameElse: DATE_TIME_FORMAT,
   });
-};
-
-/** Formats a calendar date as ISO `YYYY-MM-DD`. */
-export function formatIsoDate({ year, month, day }: { year: number; month: number; day: number }) {
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
-/** Whether `value` is an ISO `YYYY-MM-DD` string naming a day that exists. */
-export const isIsoDate = (value: string) => {
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
 
 /**

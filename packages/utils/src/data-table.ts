@@ -1,4 +1,4 @@
-import { isIsoDate } from "./date";
+import { isIsoDate } from "./iso-date";
 import { isValidNumber } from "./number";
 
 export type DataTableFilters = Record<string, string[] | undefined>;

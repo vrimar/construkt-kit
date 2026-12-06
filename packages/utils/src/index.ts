@@ -3,6 +3,7 @@ export * from "./color";
 export * from "./data-table";
 export * from "./date";
 export * from "./enum";
+export * from "./iso-date";
 export * from "./number";
 export * from "./object";
 export * from "./query";
