@@ -353,7 +353,7 @@ function storySummary(started, log) {
   const summary = spawnSync(
     "pnpm",
     ["exec", "story-kit", "summary", "--since", new Date(started).toISOString()],
-    { cwd: root, encoding: "utf8" },
+    { cwd: path.join(root, "apps/storybook"), encoding: "utf8" },
   );
   return summary.status === 0
     ? summary.stdout.trim()

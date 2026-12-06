@@ -202,9 +202,6 @@ importers:
       '@construkt-kit/config':
         specifier: workspace:*
         version: link:packages/config
-      '@construkt-kit/story-kit':
-        specifier: workspace:*
-        version: link:packages/story-kit
       known-css-properties:
         specifier: ^0.37.0
         version: 0.37.0

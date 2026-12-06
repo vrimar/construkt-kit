@@ -49,13 +49,13 @@ jobs:
       - name: Check baseline commits
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: pnpm exec story-kit baseline-commits
+        run: pnpm -C apps/storybook exec story-kit baseline-commits
 
       - name: Summarise story test guardrails
         if: always()
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: pnpm exec story-kit guardrails >> "$GITHUB_STEP_SUMMARY"
+        run: pnpm -C apps/storybook exec story-kit guardrails >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prune Turbo cache entries older than a week
         run: find .turbo/cache -type f -mtime +7 -delete
