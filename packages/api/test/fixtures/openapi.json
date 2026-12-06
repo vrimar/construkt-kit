@@ -86,6 +86,19 @@
         }
       }
     },
+    "/api/projects/events": {
+      "get": {
+        "operationId": "getApiProjectsEvents",
+        "responses": {
+          "200": {
+            "description": "One project per change",
+            "content": {
+              "text/event-stream": { "schema": { "$ref": "#/components/schemas/Project" } }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{id}": {
       "get": {
         "operationId": "getApiProjectsId",

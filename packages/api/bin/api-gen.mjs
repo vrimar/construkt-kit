@@ -76,13 +76,17 @@ try {
     await fetchSpec(specUrl, inputPath);
   }
 
-  const kubb = createKubb(defineConfig({ ...resolvedConfig, input: inputPath }));
+  const config = defineConfig({ ...resolvedConfig, input: inputPath });
+  const kubb = createKubb(config);
   try {
     result = await kubb.generate();
   } finally {
     kubb.dispose();
   }
-  if (result.success) writeOperations(inputPath, resolvedConfig);
+  if (result.success) {
+    resolveRuntimeExports(config);
+    writeOperations(inputPath, config);
+  }
 } finally {
   if (!inputArg) fs.rmSync(inputPath, { force: true });
 }
@@ -98,6 +102,25 @@ if (!result.success) process.exit(1);
 console.log("API generation complete.");
 
 // ---------------------------------------------------------------------------
+
+function outputDirOf(config) {
+  return path.resolve(process.cwd(), config.root ?? ".", config.output.path);
+}
+
+// Kubb writes the client's `export * from './sse.ts'` as a literal footer, which its parser never rewrites.
+function resolveRuntimeExports(config) {
+  const parser = config.parsers?.find((each) => each.extNames?.includes(".ts"));
+  if (!parser) return;
+  const extension = parser.options?.extension?.[".ts"] || "";
+  const clientPath = path.join(outputDirOf(config), ".kubb", "client.ts");
+  if (!fs.existsSync(clientPath)) return;
+  const source = fs.readFileSync(clientPath, "utf8");
+  const resolved = source.replace(
+    /(\bfrom\s+(["']))(\.{1,2}\/[^"'\n]+)\.ts\2/g,
+    (_, from, quote, specifier) => `${from}${specifier}${extension}${quote}`,
+  );
+  if (resolved !== source) fs.writeFileSync(clientPath, resolved);
+}
 
 function writeOperations(specPath, config) {
   const readMethods = new Set(["get", "head", "options"]);
@@ -122,10 +145,9 @@ function writeOperations(specPath, config) {
         read: readMethods.has(method) || operation["x-read-only"] === true,
       })),
   );
-  const outputDir = path.resolve(process.cwd(), config.root ?? ".", config.output.path);
   const lines = operations.map((operation) => `  ${JSON.stringify(operation)},`);
   fs.writeFileSync(
-    path.join(outputDir, "operations.ts"),
+    path.join(outputDirOf(config), "operations.ts"),
     `export const operations = [\n${lines.join("\n")}\n] as const;\n`,
   );
 }
