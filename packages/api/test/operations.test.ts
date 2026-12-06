@@ -11,3 +11,14 @@ it("marks writes by method, with x-read-only turning a POST into a read", () => 
     "DELETE /api/projects/{id}": false,
   });
 });
+
+it("lists the body members the spec marks writeOnly, through a $ref to the body or the member", () => {
+  const writeOnly = Object.fromEntries(
+    operations.map((op) => [`${op.method} ${op.path}`, op.writeOnly]),
+  );
+  expect(writeOnly).toMatchObject({
+    "GET /api/projects": [],
+    "POST /api/projects": ["apiKey"],
+    "PUT /api/projects/{id}/webhook": ["secret"],
+  });
+});

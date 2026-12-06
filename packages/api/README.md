@@ -257,6 +257,10 @@ and whether it reads. GET, HEAD and OPTIONS read; any other method writes, unles
 `"x-read-only": true`, as an API should for a POST that only queries. `@construkt-kit/testing`'s `recordRequests` takes
 this table to tell a flow's reads from its writes.
 
+`writeOnly` names the request body's members the spec marks `writeOnly`, directly or through a `$ref`, such as a
+credential: an app can tell from it which arguments of a call are secrets, to keep them out of what it stores. It is
+`[]` for an operation with no such member, so every entry has it.
+
 `http` and `https` base URLs both work, and redirects are followed. HTTPS certificates are verified:
 for a dev certificate the OS trusts (`dotnet dev-certs https --trust`), run with
 `NODE_OPTIONS=--use-system-ca`; otherwise use the API's `http` URL or set `NODE_EXTRA_CA_CERTS`.

@@ -143,6 +143,7 @@ function writeOperations(specPath, config) {
         path: route,
         ...(operation.operationId ? { operationId: operation.operationId } : {}),
         read: readMethods.has(method) || operation["x-read-only"] === true,
+        writeOnly: writeOnlyMembers(spec, operation.requestBody),
       })),
   );
   const lines = operations.map((operation) => `  ${JSON.stringify(operation)},`);
@@ -150,6 +151,48 @@ function writeOperations(specPath, config) {
     path.join(outputDirOf(config), "operations.ts"),
     `export const operations = [\n${lines.join("\n")}\n] as const;\n`,
   );
+}
+
+function writeOnlyMembers(spec, requestBody) {
+  const target = (ref) =>
+    typeof ref === "string" && ref.startsWith("#/")
+      ? ref
+          .slice(2)
+          .split("/")
+          .reduce((node, key) => node?.[key.replaceAll("~1", "/").replaceAll("~0", "~")], spec)
+      : undefined;
+  const isWriteOnly = (schema, seen = new Set()) => {
+    if (!schema || seen.has(schema)) return false;
+    seen.add(schema);
+    return (
+      schema.writeOnly === true ||
+      isWriteOnly(target(schema.$ref), seen) ||
+      (schema.allOf ?? []).some((part) => isWriteOnly(part, seen))
+    );
+  };
+  const names = new Set();
+  const collect = (schema, seen = new Set()) => {
+    if (!schema || seen.has(schema)) return;
+    seen.add(schema);
+    for (const [name, property] of Object.entries(schema.properties ?? {})) {
+      if (isWriteOnly(property)) names.add(name);
+    }
+    for (const part of [
+      target(schema.$ref),
+      ...[schema.allOf, schema.oneOf, schema.anyOf].flat(),
+    ]) {
+      collect(part, seen);
+    }
+  };
+
+  let body = requestBody;
+  const bodies = new Set();
+  while (body?.$ref && !bodies.has(body)) {
+    bodies.add(body);
+    body = target(body.$ref);
+  }
+  for (const media of Object.values(body?.content ?? {})) collect(media.schema);
+  return [...names];
 }
 
 async function fetchSpec(url, outputPath) {

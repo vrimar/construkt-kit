@@ -138,6 +138,35 @@
         "responses": { "204": { "description": "Deleted" } }
       }
     },
+    "/api/projects/{id}/webhook": {
+      "put": {
+        "operationId": "putApiProjectsIdWebhook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string" },
+                  "secret": { "$ref": "#/components/schemas/Secret" }
+                },
+                "required": ["url"]
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "Saved" } }
+      }
+    },
     "/api/exports/excel": {
       "post": {
         "operationId": "postApiExportsExcel",
@@ -181,9 +210,13 @@
       },
       "ProjectRequest": {
         "type": "object",
-        "properties": { "name": { "type": "string" } },
+        "properties": {
+          "name": { "type": "string" },
+          "apiKey": { "type": "string", "writeOnly": true }
+        },
         "required": ["name"]
       },
+      "Secret": { "type": "string", "writeOnly": true },
       "ExportRequest": {
         "type": "object",
         "properties": { "projectId": { "type": "integer", "format": "int32" } },
