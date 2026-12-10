@@ -1,5 +1,22 @@
 # @construkt-kit/data-grid
 
+## 0.5.0 — 2026-12-09
+
+### Features
+
+- Load rows on demand by block with rowLoader, showing loading and failed blocks (`27ac69ce`)
+- Add number, select and date cell editors on ui NumberInput, Combobox and DatePicker (`1085cd15`)
+- Paste TSV and HTML tables into a range, refusing read-only cells and reporting them (`2275e773`)
+
+### Fixes
+
+- Reveal a cell asked for before the grid measures once it has, instead of scrolling by an empty viewport (`e65eba7b`)
+
+### Package
+
+- Add dependency @internationalized/date ^3.12.4
+- Add dependency @internationalized/number ^3.6.9
+
 ## 0.4.1 — 2026-12-02
 
 ### Fixes

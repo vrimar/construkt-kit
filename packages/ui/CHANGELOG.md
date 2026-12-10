@@ -1,5 +1,33 @@
 # @construkt-kit/ui
 
+## 0.18.0 — 2026-12-09
+
+### Features
+
+- Export proseStyles, the kit's styles for rendered markdown, which docs' prose now builds on (`c0128126`)
+- Export useFieldControl, so a control built outside the kit joins its Field's label, messages and states (`ce13f3ef`)
+- Add TimeField, and a time of day in DatePicker with granularity="minute" (`df8394f4`)
+- Add Stepper, a read-only lifecycle of done, current, upcoming and skipped steps (`647a7f5e`)
+- Add QrCode on qrcode.react, with a centre logo and PNG and SVG downloads (`d8bdad8a`)
+- Add CellHeat, CellBar and SignificanceLetters marks for DataTable and DataGrid cells (`a8bda458`)
+- Add Meter for an amount against a target, with met and over-target states (`c7bcadcf`)
+- Add Sparkline, a line, area or bar trend with a summarising accessible name (`d6b19329`)
+- Add chart.* palette tokens checked at codegen, and resolveChartPalette for canvas charts (`612fc1b2`)
+- Colour follows the role: solid Button takes the inherited palette, Card sets none, TreeView selection defaults to tint (`f05a4bda`)
+
+### Fixes
+
+- Ship one module per source file, so importing Button leaves the other components out of the app's bundle (`7d40e4b6`)
+- Lay out a DatePicker's time field in the picker's locale (`562e6d15`)
+- Keep a popup's or dialog's content out of the Field and Fieldset around its trigger (`8de4f2b2`)
+- Keep a DatePicker's time field out of the Field around it, so the label still focuses the trigger after the calendar closes (`ffba846a`)
+- Register --sparkline-count, which the sparkline recipe reads (`df42a694`)
+
+### Package
+
+- Add dependency qrcode.react ^4.2.0
+- Change `sideEffects` in package.json
+
 ## 0.17.2 — 2026-12-02
 
 ### Fixes

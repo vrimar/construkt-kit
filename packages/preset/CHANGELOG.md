@@ -1,5 +1,23 @@
 # @construkt-kit/preset
 
+## 0.14.0 — 2026-12-09
+
+### Features
+
+- Export proseStyles, the kit's styles for rendered markdown, which docs' prose now builds on (`c0128126`)
+- Add TimeField, and a time of day in DatePicker with granularity="minute" (`df8394f4`)
+- Add Stepper, a read-only lifecycle of done, current, upcoming and skipped steps (`647a7f5e`)
+- Add QrCode on qrcode.react, with a centre logo and PNG and SVG downloads (`d8bdad8a`)
+- Add CellHeat, CellBar and SignificanceLetters marks for DataTable and DataGrid cells (`a8bda458`)
+- Add Meter for an amount against a target, with met and over-target states (`c7bcadcf`)
+- Add Sparkline, a line, area or bar trend with a summarising accessible name (`d6b19329`)
+- Add chart.* palette tokens checked at codegen, and resolveChartPalette for canvas charts (`612fc1b2`)
+- Colour follows the role: solid Button takes the inherited palette, Card sets none, TreeView selection defaults to tint (`f05a4bda`)
+
+### Fixes
+
+- Register --sparkline-count, which the sparkline recipe reads (`df42a694`)
+
 ## 0.13.2 — 2026-12-01
 
 ### Fixes

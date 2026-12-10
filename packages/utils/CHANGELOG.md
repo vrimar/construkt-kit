@@ -1,5 +1,12 @@
 # @construkt-kit/utils
 
+## 0.7.1 — 2026-12-09
+
+### Fixes
+
+- Keep dayjs out of an app that imports only isIsoDate or formatIsoDate (`3cac4459`)
+- Ship one module per source file, so importing buildQueryString leaves dayjs and Zod out of the app's bundle (`796c6951`)
+
 ## 0.7.0 — 2026-11-23
 
 ### Features

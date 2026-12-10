@@ -1,5 +1,15 @@
 # @construkt-kit/docs
 
+## 0.3.0 — 2026-12-09
+
+### Features
+
+- Export proseStyles, the kit's styles for rendered markdown, which docs' prose now builds on (`c0128126`)
+
+### Package
+
+- Add dependency @construkt-kit/preset workspace:^
+
 ## 0.2.0 — 2026-12-01
 
 ### Features
