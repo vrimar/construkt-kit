@@ -2,8 +2,12 @@
 export interface ApiErrorResponse {
   detail?: string;
   title?: string;
+  /** The API's own name for the failure, such as `security.signin.expired`. */
+  code?: string;
   Message?: string;
 }
+
+type Problem = Readonly<Record<string, unknown>>;
 
 /** The first non-empty of `detail`, `title` and `Message`; undefined for any other body. */
 export function toErrorMessage(body: unknown): string | undefined {
@@ -13,11 +17,24 @@ export function toErrorMessage(body: unknown): string | undefined {
   return [detail, title, Message].find((message) => typeof message === "string" && message !== "");
 }
 
+const isJsonObject = (body: unknown): body is Problem =>
+  Object.prototype.toString.call(body) === "[object Object]";
+
+function toErrorCode(problem: Problem | undefined): string | undefined {
+  const code = problem?.code;
+  return typeof code === "string" && code !== "" ? code : undefined;
+}
+
+/**
+ * A non-2xx response. `code` names the failure; `problem` is the error body when it is a JSON
+ * object, such as a problem document, so its extension members, such as `errors`, stay readable.
+ */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly problem?: Problem,
   ) {
     super(message);
     this.name = "ApiError";
@@ -26,22 +43,22 @@ export class ApiError extends Error {
 }
 
 export class ValidationError extends ApiError {
-  constructor(code: string, message: string) {
-    super(422, code, message);
+  constructor(code: string, message: string, problem?: Problem) {
+    super(422, code, message, problem);
     this.name = "ValidationError";
   }
 }
 
 export class NotFoundError extends ApiError {
-  constructor(message = "Not found") {
-    super(404, "NOT_FOUND", message);
+  constructor(message = "Not found", code = "NOT_FOUND", problem?: Problem) {
+    super(404, code, message, problem);
     this.name = "NotFoundError";
   }
 }
 
 export class UnauthorizedError extends ApiError {
-  constructor(message = "Unauthorized") {
-    super(401, "UNAUTHORIZED", message);
+  constructor(message = "Unauthorized", code = "UNAUTHORIZED", problem?: Problem) {
+    super(401, code, message, problem);
     this.name = "UnauthorizedError";
   }
 }
@@ -87,18 +104,27 @@ const ERROR_CODES = new Map([
 ]);
 
 /**
- * Maps a non-2xx status onto the narrowest error class available. Its `code` is the status's
- * registered reason phrase in screaming snake case (`409` → `CONFLICT`), or `HTTP_<status>`.
+ * Maps a non-2xx status and its body onto the narrowest error class available. Its `code` is the
+ * body's own non-empty `code`, as a problem document carries one; without it, the status's
+ * registered reason phrase in screaming snake case (`409` → `CONFLICT`), `VALIDATION_ERROR` for
+ * `422`, or `HTTP_<status>`. A body that is a JSON object becomes its `problem`.
  */
-export function toApiError(status: number, message: string): ApiError {
+export function toApiError(status: number, message: string, body?: unknown): ApiError {
+  const problem = isJsonObject(body) ? body : undefined;
+  const code = toErrorCode(problem);
   switch (status) {
     case 401:
-      return new UnauthorizedError(message);
+      return new UnauthorizedError(message, code, problem);
     case 404:
-      return new NotFoundError(message);
+      return new NotFoundError(message, code, problem);
     case 422:
-      return new ValidationError("VALIDATION_ERROR", message);
+      return new ValidationError(code ?? "VALIDATION_ERROR", message, problem);
     default:
-      return new ApiError(status, ERROR_CODES.get(status) ?? `HTTP_${status}`, message);
+      return new ApiError(
+        status,
+        code ?? ERROR_CODES.get(status) ?? `HTTP_${status}`,
+        message,
+        problem,
+      );
   }
 }

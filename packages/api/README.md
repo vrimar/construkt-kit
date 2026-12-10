@@ -15,15 +15,15 @@ Construkt Kit frontend apps.
 
 ### Error Classes
 
-| Export              | Description                                    |
-| ------------------- | ---------------------------------------------- |
-| `ApiError`          | Base error class (`status`, `code`, `message`) |
-| `ValidationError`   | 422 error (extends `ApiError`)                 |
-| `NotFoundError`     | 404 error (extends `ApiError`)                 |
-| `UnauthorizedError` | 401 error (extends `ApiError`)                 |
-| `toApiError`        | Maps a status onto the narrowest class         |
-| `toErrorMessage`    | Picks the message out of an error body         |
-| `ApiErrorResponse`  | Interface — `{ detail?, title?, Message? }`    |
+| Export              | Description                                               |
+| ------------------- | --------------------------------------------------------- |
+| `ApiError`          | Base error class (`status`, `code`, `message`, `problem`) |
+| `ValidationError`   | 422 error (extends `ApiError`)                            |
+| `NotFoundError`     | 404 error (extends `ApiError`)                            |
+| `UnauthorizedError` | 401 error (extends `ApiError`)                            |
+| `toApiError`        | Maps a status and its body onto the narrowest class       |
+| `toErrorMessage`    | Picks the message out of an error body                    |
+| `ApiErrorResponse`  | Interface — `{ detail?, title?, code?, Message? }`        |
 
 ### Data-Table Types
 
@@ -142,9 +142,9 @@ required for `instanceof` checks in transpiled TypeScript. Subclasses hardcode t
 Non-2xx responses are raised through an error interceptor, so `instanceof` works directly. This
 applies while `throwOnError` is on, which is the default and what the generated hooks use; a call
 that opts out with `throwOnError: false` gets the raw body on `error` — `{ status, statusText }` when
-there is none — and can map it with `toApiError` and `toErrorMessage`. An error interceptor the app
-registers after `configureApiClient` gets the `ApiError`; one registered before it gets the generated
-`ResponseError`.
+there is none — and can map it with `toApiError(status, toErrorMessage(error) ?? fallback, error)`. An
+error interceptor the app registers after `configureApiClient` gets the `ApiError`; one registered before
+it gets the generated `ResponseError`.
 
 ```ts
 try {
@@ -157,10 +157,16 @@ try {
 ```
 
 The message is the body's `detail`, then `title` (an RFC 9457 problem document), then a legacy
-`Message`, falling back to `"An error has occurred."`. `code` is a
-stable screaming-snake identifier (`NOT_FOUND`, `VALIDATION_ERROR`, `CONFLICT`), derived from the
-status alone — the status text is empty over HTTP/2 — as its registered reason phrase, or
-`HTTP_<status>` for an unregistered one.
+`Message`, falling back to `"An error has occurred."`. `code` is the body's own `code`, the extension
+member a problem document names its failure with, such as `security.signin.expired`. Only a body
+without a non-empty one gets a stable screaming-snake identifier (`NOT_FOUND`, `VALIDATION_ERROR`,
+`CONFLICT`), derived from the status alone — the status text is empty over HTTP/2 — as its registered
+reason phrase, or `HTTP_<status>` for an unregistered one. So test `status`, or the class, for the kind
+of failure, and `code` for the failure the API named.
+
+`problem` is the body when it is a JSON object, every member as the API sent it, such as a validation
+problem's `errors`; it is `undefined` for an empty, text or binary body. With `throwOnError: false`, the
+`{ status, statusText }` that stands in for an empty body is an object too, so it becomes `problem`.
 
 Only an error response becomes an `ApiError`. Every other failure passes through unchanged: a network
 failure rejects with the `TypeError` from `fetch`, an abort with the signal's reason, and invalid JSON
@@ -264,6 +270,15 @@ credential: an app can tell from it which arguments of a call are secrets, to ke
 `http` and `https` base URLs both work, and redirects are followed. HTTPS certificates are verified:
 for a dev certificate the OS trusts (`dotnet dev-certs https --trust`), run with
 `NODE_OPTIONS=--use-system-ca`; otherwise use the API's `http` URL or set `NODE_EXTRA_CA_CERTS`.
+
+## Upgrading from 0.7
+
+- `ApiError.code` is the problem document's `code` when the error body has one, and the reason phrase only when
+  it doesn't. Where a check compares `code` to a reason phrase, such as `code === "CONFLICT"`, compare `status`
+  instead, or test the class
+- `toApiError` takes the error body as a third argument. A call with `throwOnError: false` passes it, as in
+  `toApiError(status, message, error)`, for the problem's `code` and `problem`; without it, `code` is the reason
+  phrase as before
 
 ## Upgrading from 0.6
 

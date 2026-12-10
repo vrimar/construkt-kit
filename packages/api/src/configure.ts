@@ -122,7 +122,7 @@ export function configureApiClient<TRequest extends ClientRequest, TStyle>(
 
   const errorInterceptor = client.interceptors.error.use((error) =>
     isResponseError(error)
-      ? toApiError(error.status, toErrorMessage(error.data) ?? FALLBACK_ERROR_MESSAGE)
+      ? toApiError(error.status, toErrorMessage(error.data) ?? FALLBACK_ERROR_MESSAGE, error.data)
       : undefined,
   );
 

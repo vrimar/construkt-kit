@@ -137,7 +137,7 @@ describe("configureApiClient", () => {
     });
 
     await expect(getApiProjectsId({ path: { id: 7 } }).unwrap()).rejects.toThrowError(
-      new NotFoundError("Gone"),
+      new NotFoundError("Gone", "NOT_FOUND", { Message: "Gone" }),
     );
 
     respond(JSON.stringify({ Message: "Nope" }), {
@@ -158,26 +158,28 @@ describe("configureApiClient", () => {
   });
 
   it("reads the message from a problem document, detail before title", async () => {
-    respond(
-      JSON.stringify({
-        type: "https://tools.ietf.org/html/rfc9110#section-15.5.2",
-        title: "Unauthorized",
-        status: 401,
-        detail: "Invalid username or password.",
-      }),
-      { status: 401, headers: { "Content-Type": "application/problem+json" } },
-    );
+    const refused = {
+      type: "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+      title: "Unauthorized",
+      status: 401,
+      detail: "Invalid username or password.",
+    };
+    respond(JSON.stringify(refused), {
+      status: 401,
+      headers: { "Content-Type": "application/problem+json" },
+    });
     await expect(getApiProjectsId({ path: { id: 7 } }).unwrap()).rejects.toThrowError(
-      new UnauthorizedError("Invalid username or password."),
+      new UnauthorizedError("Invalid username or password.", "UNAUTHORIZED", refused),
     );
 
-    respond(JSON.stringify({ title: "Server exploded", status: 500, detail: "" }), {
+    const exploded = { title: "Server exploded", status: 500, detail: "" };
+    respond(JSON.stringify(exploded), {
       status: 500,
       statusText: "Internal Server Error",
       headers: { "Content-Type": "application/problem+json" },
     });
     await expect(getApiProjectsId({ path: { id: 7 } }).unwrap()).rejects.toThrowError(
-      new ApiError(500, "INTERNAL_SERVER_ERROR", "Server exploded"),
+      new ApiError(500, "INTERNAL_SERVER_ERROR", "Server exploded", exploded),
     );
   });
 
@@ -193,7 +195,41 @@ describe("configureApiClient", () => {
     );
   });
 
-  it("derives the error code from the status alone, as over HTTP/2", async () => {
+  it("takes the code from the problem document and keeps its other members", async () => {
+    const expired = {
+      title: "Your agency ended your sign-in.",
+      status: 403,
+      code: "security.signin.expired",
+    };
+    respond(JSON.stringify(expired), {
+      status: 403,
+      statusText: "Forbidden",
+      headers: { "Content-Type": "application/problem+json" },
+    });
+    await expect(getApiProjectsId({ path: { id: 7 } }).unwrap()).rejects.toMatchObject({
+      status: 403,
+      code: "security.signin.expired",
+      message: "Your agency ended your sign-in.",
+      problem: expired,
+    });
+
+    const invalid = {
+      title: "Check the name.",
+      status: 422,
+      code: "projects.name.invalid",
+      errors: { name: ["Name is required."] },
+    };
+    respond(JSON.stringify(invalid), {
+      status: 422,
+      headers: { "Content-Type": "application/problem+json" },
+    });
+    await expect(getApiProjectsId({ path: { id: 7 } }).unwrap()).rejects.toMatchObject({
+      code: "projects.name.invalid",
+      problem: invalid,
+    });
+  });
+
+  it("derives a missing code from the status alone, as over HTTP/2", async () => {
     respond(JSON.stringify({ detail: "Name taken" }), {
       status: 409,
       statusText: "",
