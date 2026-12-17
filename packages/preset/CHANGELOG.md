@@ -1,5 +1,11 @@
 # @construkt-kit/preset
 
+## 0.14.1 — 2026-12-16
+
+### Fixes
+
+- Keep splitter panels and color picker swatches off the brand tint (`f0477eb4`)
+
 ## 0.14.0 — 2026-12-09
 
 ### Features

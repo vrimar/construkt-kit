@@ -1,5 +1,12 @@
 # @construkt-kit/ui
 
+## 0.18.1 — 2026-12-16
+
+### Fixes
+
+- Keep splitter panels and color picker swatches off the brand tint (`f0477eb4`)
+- Paint ApplySelect's Apply button in the brand palette (`43dd57bc`)
+
 ## 0.18.0 — 2026-12-09
 
 ### Features
