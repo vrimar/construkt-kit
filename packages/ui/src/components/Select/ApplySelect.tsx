@@ -100,6 +100,7 @@ function ApplySelectActions({
             }}
             size="xs"
             disabled={!isDirty}
+            colorPalette="brand"
           >
             {applyLabel}
           </Button>
