@@ -10,7 +10,8 @@ export const splitter = defineSlotRecipe({
     panel: {
       display: "flex",
       overflow: "auto",
-      background: "colorPalette.surface.bg",
+      "--surface-bg": "colors.neutral.surface.bg",
+      background: "neutral.surface.bg",
     },
     resizeTrigger: {
       borderRadius: "lg",

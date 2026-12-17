@@ -150,7 +150,6 @@ export const colorPicker = defineSlotRecipe({
       display: "grid",
       gridTemplateColumns: "repeat(7, 1fr)",
       gap: "2",
-      background: "colorPalette.surface.bg",
     },
     swatchTrigger: {
       position: "relative",
